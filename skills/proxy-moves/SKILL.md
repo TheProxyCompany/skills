@@ -81,18 +81,23 @@ compliance memo.
 - **High-stakes / legal / review Moves:** For sensitive provenance, attribution,
   or risk-hedge rules, load [accuracy-guardrails.md](references/accuracy-guardrails.md).
 
-## Good vs. Bad Taste
+## Good vs. Bad Moves
 
-Bad (triple-text compliance sludge):
-- `title`: "Review and Approve Proposed Saturday Evening Dinner Reservation Options with Ava"
-- `lede`: "I researched three well-reviewed restaurants in Brooklyn for your upcoming Saturday evening dinner with Ava and would like your approval on which option to book."
-- `context`: "Ava is visiting you in Brooklyn this weekend. Based on your preferences and proximity to Bushwick and Williamsburg, I identified three restaurants with Saturday availability on Resy. Please review the options below and confirm which reservation you want me to proceed with."
+1. **Personal Choice (Dinner)**
+   - **Bad:** `"Dinner Recommendation for Ava's Birthday Visit This Saturday Night"` + 3 paragraphs listing Yelp ratings, transit times, and `"Option A: Laser Wolf..."`
+   - **Good:** `title`: `"Saturday dinner with Ava"` | `lede`: `"All three have 8 PM tables near her hotel."` | Visual: 3 restaurant photo tiles | `context`: *(omitted)*
 
-Good (3-second skim, zero repetition):
-- `title`: "Book Saturday dinner with Ava"
-- `lede`: "Kept it to Williamsburg and Bushwick since she's staying near you."
-- `context`: *(omitted)*
-- `blocks`: one crisp `choice` block (`Laser Wolf · 8:15 PM`, `Eyval · 8:30 PM`, `Lilia · 8:00 PM`).
+2. **Proactive IRL Discovery**
+   - **Bad:** `"Unlisted 35mm Film Screening Event Detected in Bushwick Area Tonight"` + paragraph explaining how the agent found it, caveats about ticket availability, and `"Based on your saved preferences..."`
+   - **Good:** `title`: `"35mm Akira screening, 6 blocks away"` | `lede`: `"8:30 PM at Troutman St Loft. Your evening is open."` | Visual: walking map + venue photo | Buttons: `Claim Seat` / `Pass`
+
+3. **Outbound Email / Message Draft**
+   - **Bad:** `"Follow-up Email Draft for Gramicci Order Support Inquiry (#i148255)"` + 2 paragraphs summarizing order history before showing the email
+   - **Good:** `title`: `"Send Gramicci refund follow-up?"` | `lede`: `"Order #i148255 ($304.86) is 9 days past the refund window."` | Visual: clean ready-to-send email box | Buttons: `Send` / `Edit`
+
+4. **Work / PR Approval**
+   - **Bad:** `"Review and Approve Root PR #638: Windowed Cockpit Layout, OOBE Setup Polish, and Tour Refinements"` + 150-word changelog dump with commit SHAs
+   - **Good:** `title`: `"Approve windowed Cockpit & tour polish (#638)?"` | `lede`: `"Fixes window min-size overlap and hides closing-card progress bars. CI green."` | Visual: before/after screenshot | Buttons: `Approve` / `Request changes`
 
 ## Feedback Loop
 
