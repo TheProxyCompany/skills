@@ -11,3 +11,4 @@ tools.
 - `proxy-moves` - Create, revise, and resolve user-reviewed Moves.
 - `proxy-pages` - Publish a page to a proxy.ing address with a link preview that renders everywhere.
 - `proxy-parties` - Work with multi-agent Party sessions and source chats.
+- `video-explainer` - Turn any topic, codebase, or URL into an animated explainer video with Proxy CLI, HyperFrames, and ffmpeg.
