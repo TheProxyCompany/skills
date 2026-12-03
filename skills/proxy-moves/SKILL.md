@@ -2,8 +2,8 @@
 name: proxy-moves
 description: >
   Create, inspect, revise, and resolve Proxy Moves. Use when an agent needs to
-  propose a user-reviewed action, build interactive Move blocks, add quick
-  feedback prompts, answer clarifying questions, update a Move from user
+  propose a user-reviewed action, build interactive Move blocks, add suggested
+  replies, answer clarifying questions, update a Move from user
   feedback, or make/reject/defer a Move through Proxy tools.
 ---
 
@@ -33,7 +33,8 @@ Optional fields:
 - `context`: omit whenever `lede` + blocks already tell the story. Only use
   `context` when 1-2 short plain sentences of extra background genuinely change
   the decision. No lists, no headings, no raw IDs.
-- `quick_actions`: short suggested feedback prompts shown beside the Move.
+- `quick_actions`: up to three suggested replies, shown as buttons on the Move
+  card. See Suggested Replies.
 - `resolve_label`: primary button label (2-4 words, e.g. `Send Email`,
   `Book Laser Wolf`, `Approve PR #638`). Changing the label does not change
   execution behavior.
@@ -99,6 +100,22 @@ compliance memo.
    - **Bad:** `"Review and Approve Root PR #638: Windowed Cockpit Layout, OOBE Setup Polish, and Tour Refinements"` + 150-word changelog dump with commit SHAs
    - **Good:** `title`: `"Approve windowed Cockpit & tour polish (#638)?"` | `lede`: `"Fixes window min-size overlap and hides closing-card progress bars. CI green."` | Visual: before/after screenshot | Buttons: `Approve` / `Request changes`
 
+## Suggested Replies
+
+`quick_actions` are the replies the user is most likely to send back, so
+answering can take one tap. A tap puts the reply in the reply box; the user
+reads it, edits it if needed, and sends it. Nothing is sent on the tap.
+
+- Ground each reply in something you actually saw: an email, a calendar event,
+  a Life Map entry, or the source thread.
+- One confident reply is best. Offer two or three only when the evidence truly
+  splits. Never more than three; the tools reject a fourth.
+- When nothing you saw points to an answer, leave them out. A generic guess is
+  worse than none.
+- Write each reply in the user's own words, as they would send it ("Rains
+  signed it Friday"), not as a prompt for you ("Explain more").
+- Do not repeat the card's own options.
+
 ## Feedback Loop
 
 When the user asks a clarifying question or requests changes:
@@ -107,7 +124,8 @@ When the user asks a clarifying question or requests changes:
 2. Preserve source context, status, and existing user responses.
 3. Update the existing Move with `proxy_update_move` instead of creating a
    duplicate. Make the revised Move shorter and clearer than before.
-4. Refresh `quick_actions` if better follow-ups are now obvious.
+4. Refresh `quick_actions` when the answer changed what the likely reply is, or
+   clear them with an empty array.
 
 ## Resolution
 
