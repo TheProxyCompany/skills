@@ -192,6 +192,25 @@ JSON.
   `proxy_make_move`, `proxy_set_activation`) remain isolated behind human
   authority gates.
 
+## Causal Leverage Wiring
+
+Wire causal chains in the canonical direction:
+
+`Goal --needs--> Condition <--makes-- Action`
+
+- **Actions and `root-pr-<N>` nodes MUST declare `MAKES` edges** into the
+  upstream `Condition` (or deliverable state) they satisfy. Never wire an
+  Action or `root-pr-<N>` node with only `FOR` or `NEEDS` edges while leaving
+  `makes = 0`, or the leverage and counterfactual solvers (`proxy_analyze`,
+  `proxy_simulate`) score its causal output as zero.
+- **Lateral shortcuts:** High-leverage work finds an Action executable today
+  whose `MAKES` edge directly satisfies an upstream `Condition` close to a
+  `Goal`, collapsing a multi-step dependency chain.
+- **Prune stale edges on close or retirement:** When an Action or `root-pr-<N>`
+  node closes (`done`) or retires (`stopped`), update its `phase` and remove
+  superseded or stale causal/blocking edges via `remove_edges` so closed work
+  never leaves phantom bottlenecks in the graph.
+
 ## Recording Problems
 
 When the user reports something broken or wrong:
