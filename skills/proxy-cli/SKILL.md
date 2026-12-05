@@ -2,12 +2,12 @@
 name: proxy-cli
 description: >
   Control a running Proxy instance via the proxy CLI. Use when: running or creating
-  party sessions, sending messages to agents, firing standing parties, managing
+  party sessions, sending messages to agents, starting standing parties, managing
   agents/loadouts/models, checking system health, configuring harnesses/integrations,
   inspecting Work and workspaces, generating or editing images, generating video,
   or any programmatic interaction with Proxy.
   Triggers: "create a party", "send to proxy", "proxy session", "talk to agents",
-  "start a party about X", "fire the party", "proxy model", "proxy harness",
+  "start a party about X", "start the party", "proxy model", "proxy harness",
   "proxy config", "proxy work", "proxy image", "proxy video", "generate an image",
   "generate a video".
   Requires Proxy to be running (port 51711 default, or $PROXY_PORT).
@@ -22,7 +22,7 @@ Requires: Proxy running on localhost:51711 (or `$PROXY_PORT`).
 
 ## Global Flags
 
-- `--port <PORT>`: HTTP port (default 51711, reads `$PROXY_PORT`). Long-only: `-p` is `party fire --prompt`.
+- `--port <PORT>`: HTTP port (default 51711, reads `$PROXY_PORT`). Long-only: `-p` is `party start --prompt`.
 - `-f, --format json|human`: output format (default json)
 - `--host <HOST>`: target host (default 127.0.0.1)
 
@@ -86,8 +86,8 @@ proxy party definition list -f human      # id, name, device, cron, enabled, nex
 proxy party definition get <ID>
 proxy party definition enable <ID>        # sets schedule.enabled in party.yaml
 proxy party definition disable <ID>
-proxy party definition fire <ID> [-p TEXT|@FILE|-] [-t TITLE] [-d DEVICE] [--timeout SECS] [--json]   # fire now and stream to quiescence
-proxy party fire <ID> [-p TEXT|@FILE|-] [-t TITLE] [-d DEVICE] [--timeout SECS] [--json]              # same thing
+proxy party definition start <ID> [-m TEXT|@FILE|-] [-t TITLE] [-d DEVICE] [--timeout SECS] [--json]  # start now (quietly without -m, or dispatch message)
+proxy party start <ID> [-m TEXT|@FILE|-] [-t TITLE] [-d DEVICE] [--timeout SECS] [--json]             # same thing
 proxy party definition rollover <ID>      # close the current season, open the next
 proxy party definition continuation <ID>  # a definition's durable continuation state
 proxy party definition resume <ID>        # resume a paused or finished continuation loop
@@ -98,7 +98,7 @@ proxy party save <SESSION_ID>             # write a live session as a standing p
 proxy party bench [--definition ID | --conversation ID | --agents NAMES "prompt"] [--prompt-file PATH] [--flow DSL] [--rounds N] [--timeout SECS] [--include-transcript] [--json]
 ```
 
-`-t/--title` names the fired session (for example `PR Review #444`). `-p/--prompt` is the request this firing carries out (literal text, `@path` to read a file, or `-` for stdin); it is posted as the kickoff ahead of the playbook. `-d/--device` runs this one firing on another mesh device (label, device id, or unique hex prefix) and overrides the manifest's `device:` pin. `--timeout` exits 124 if the party is not quiescent in time.
+`-t/--title` names the started session (for example `PR Review #444`). `-m/--message` (alias `-p/--prompt`) is the opening message this run carries out (literal text, `@path` to read a file, or `-` for stdin); omit it to start the session quietly without sending an opening message. `-d/--device` runs this one session on another mesh device (label, device id, or unique hex prefix) and overrides the manifest's `device:` pin. `--timeout` exits 124 if the party is not quiescent in time.
 
 ## Commands Reference
 
