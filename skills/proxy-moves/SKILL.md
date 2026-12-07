@@ -78,6 +78,13 @@ compliance memo.
 - **Match the stakes:** Keep cost, irreversibility, and approval consequence
   obvious before the user clicks. Keep internal implementation jargon out of
   user-facing copy.
+- **Never post contradictory Approval/Merge Moves:** A single-action `Approve` or
+  `Merge` Move must never tell the user in `lede`, `context`, or `text`/`info`
+  blocks to `"hold approval"`, `"hold off on approving"`, `"do not approve"`,
+  `"needs rebase first"`, or `"wait until"` rebase or CI passes (validation
+  rejects contradictory single-action Approve/Merge Moves). If an open Move
+  becomes unready while rebasing or fixing CI, withdraw it via
+  `proxy_delete_move` and re-propose only once ready.
 - **High-stakes / legal / review Moves:** For sensitive provenance, attribution,
   or risk-hedge rules, load [accuracy-guardrails.md](references/accuracy-guardrails.md).
 
@@ -99,15 +106,22 @@ compliance memo.
    - **Bad:** `"Review and Approve Root PR #638: Windowed Cockpit Layout, OOBE Setup Polish, and Tour Refinements"` + 150-word changelog dump with commit SHAs
    - **Good:** `title`: `"Approve windowed Cockpit & tour polish (#638)?"` | `lede`: `"Fixes window min-size overlap and hides closing-card progress bars. CI green."` | Visual: before/after screenshot | Buttons: `Approve` / `Request changes`
 
-## Feedback Loop
+## Feedback & Hold Off Loop
 
-When the user asks a clarifying question or requests changes:
+When the user asks a clarifying question, requests changes (`status: "feedback"`),
+or chooses **Hold off** (`status: "deferred"`, shown as **On hold**):
 
-1. Read the Move with `proxy_get_move`.
-2. Preserve source context, status, and existing user responses.
-3. Update the existing Move with `proxy_update_move` instead of creating a
-   duplicate. Make the revised Move shorter and clearer than before.
-4. Refresh `quick_actions` if better follow-ups are now obvious.
+1. Read the Move with `proxy_get_move` (or `proxy_moves_read`).
+2. Do not execute the Move's action while `deferred` or `feedback`, and do not
+   treat **Hold off** as a veto (`rejected`).
+3. Preserve source context and existing user responses.
+4. Once the revision or prerequisite is ready, update the existing Move in place
+   with `proxy_moves_propose` / `proxy_update_move` instead of creating a
+   duplicate. Revising a `deferred` or `feedback` Move automatically transitions
+   its status back to `pending` for review.
+5. If the Move is no longer ready or needed (for example while resolving merge
+   conflicts or red CI on a PR), withdraw it with `proxy_delete_move`.
+6. Refresh `quick_actions` if better follow-ups are now obvious.
 
 ## Resolution
 
@@ -117,21 +131,26 @@ it to test copy.
 
 - `made_by`: required resolver id (normally `user`).
 - `status: "made"` records approval (not proof execution finished).
-- `status: "rejected"` means declined.
+- `status: "rejected"` means declined (veto).
+- `status: "deferred"` puts the Move **On hold** (`move.deferred`) without
+  running callbacks or permanently rejecting it (`"later"` and `"held"`
+  normalize to `"deferred"`).
 - `response`: structured user answers keyed by block id.
 
-Never infer approval from silence. "Later" is not rejection. Verify downstream
-execution before reporting work complete, and report pending or failed
-execution separately from approval.
+Never infer approval from silence. **Hold off** (`deferred`) is not rejection.
+Verify downstream execution before reporting work complete, and report pending
+or failed execution separately from approval.
 
 ## Inspection
 
-- `proxy_list_moves`: find Moves by `status` (`pending`, `made`, `rejected`,
-  `failed`), `about_type`, or `about_id`.
+- `proxy_list_moves`: find Moves by `status` (`pending`, `deferred`, `feedback`,
+  `made`, `rejected`, `failed`), `about_type`, or `about_id`.
 - `proxy_get_move`: inspect full blocks, response data, quick actions, and
   linked subjects.
-- `proxy_update_move`: revise fields, blocks, quick actions, or status.
-- `proxy_delete_move`: remove a Move that should never have existed.
+- `proxy_update_move`: revise fields, blocks, quick actions, or status
+  (re-opening `deferred` and `feedback` Moves to `pending`).
+- `proxy_delete_move`: withdraw an unready or obsolete Move (`pending`,
+  `deferred`, or `feedback`).
 
 ## Good Move Smell
 
