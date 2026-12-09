@@ -129,7 +129,7 @@ engineering ticket or system log.
 2. Leave a held Move **On hold**. When a revision is ready for review, keep
    the same `id`, source context, and existing answers. Revise the copy and
    any `quick_actions` with `proxy_moves_propose` (`op: "update"` is optional).
-   A revision without an explicit `status` returns a `deferred` or `feedback`
+   A copy or block revision without an explicit `status` returns a `deferred` or `feedback`
    Move to `pending`.
 3. Withdraw an obsolete proposal with `proxy_delete_move` rather than reopening it.
 
@@ -143,7 +143,7 @@ it to test copy.
 - `status: "made"` records approval (not proof execution finished).
 - `status: "rejected"` records a veto.
 - For **Hold off**, pass `status: "deferred"`. The source conversation receives
-  `move.deferred`; no callbacks run. The tool accepts only `made`, `rejected`,
+  `move.deferred` without waking the proposer. Saved answers stay on the Move; no callbacks run. The tool accepts only `made`, `rejected`,
   and `deferred` as status values. `later` and `held` are legacy values the
   runtime reads as `deferred`, not valid tool inputs.
 - `response`: structured user answers keyed by block id.
@@ -155,7 +155,7 @@ execution separately from approval.
 ## Inspection
 
 - `proxy_moves_read`: omit `id` to list Moves by `status` (`pending`, `deferred`,
-  `feedback`, `made`, `rejected`, `failed`) or `about_id`; pass `id` to inspect one
+  `feedback`, `made`, `rejected`, `failed`, `cancelled`) or `about_id`; pass `id` to inspect one
   Move's full blocks, response data, quick actions, and linked subjects.
 - `proxy_moves_propose`: create a pending Move or revise a `pending`, `deferred`,
   or `feedback` Move by `id` for another review.
