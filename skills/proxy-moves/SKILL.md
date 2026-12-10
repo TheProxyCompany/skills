@@ -24,7 +24,7 @@ recipients, subject and body. Approval sends that draft; no second tool call is 
 
 ## Core Shape
 
-Create or revise pending Moves with `proxy_moves_propose`.
+Use `proxy_moves_propose` to create a Move or revise one awaiting a decision.
 
 Required fields on create:
 
@@ -96,6 +96,14 @@ engineering ticket or system log.
   irreversibility unmistakable before the person taps. Every real action a
   choice triggers belongs on its own clear line rather than tucked inside a
   long clause.
+- **Ask for approval only when the action is ready:** Validation rejects a
+  single-action Approve or pull request Merge card that says "hold approval",
+  "hold off on approving", "do not approve", "needs rebase first", or "wait
+  until checks pass". It checks `title`, `lede`, `context`, and blocks at every
+  level: `label` on `text`, `info`, `section`, and
+  `before_after`; `content` (or `text`) on `text` and `info`; `after` on
+  `before_after`; and `message` on `warning` and `alert`. Withdraw an unready
+  card with `proxy_delete_move`; propose it again once it is ready.
 - **High-stakes / legal / review Moves:** For sensitive provenance, attribution,
   or risk-hedge rules, load [accuracy-guardrails.md](references/accuracy-guardrails.md).
 
@@ -117,16 +125,17 @@ engineering ticket or system log.
    - **Bad:** `"Approve PR #613: Fix Cockpit minSize & Tour progress bar"` + `"CI green on 8f3a19c in WindowLayout.swift"`
    - **Good:** `title`: `"Publish the cleaner window layout?"` | `lede`: `"Keeps cards from overlapping on smaller laptop screens and hides the progress bar on the final tour card."` | Blocks: `before_after` screenshots | `resolve_label`: `"Approve Update"`
 
-## Feedback Loop
+## Feedback & Hold Off Loop
 
-When the person asks a clarifying question or requests changes:
-
-1. Read the Move with `proxy_moves_read` (`id`).
-2. Preserve source context, status, and existing user responses.
-3. Update the existing pending Move in place with `proxy_moves_propose`
-   (`op: "update"` or passing the existing `id`) instead of creating a
-   duplicate. Make the revised Move shorter and clearer than before.
-4. Refresh `quick_actions` if better follow-ups are now obvious.
+1. Read the existing Move by `id` with `proxy_moves_read`. Answer clarifying
+   questions in context. A request for changes (`feedback`) or **Hold off**
+   (`deferred`) does not run the action or its callbacks.
+2. Leave a held Move **On hold**. When a revision is ready for review, keep
+   the same `id`, source context, and existing answers. Revise the copy and
+   any `quick_actions` with `proxy_moves_propose` (`op: "update"` is optional).
+   A copy or block revision without an explicit `status` returns a `deferred` or `feedback`
+   Move to `pending`.
+3. Withdraw an obsolete proposal with `proxy_delete_move` rather than reopening it.
 
 ## Resolution
 
@@ -136,21 +145,25 @@ it to test copy.
 
 - `made_by`: resolver identifier when recording on the user's behalf.
 - `status: "made"` records approval (not proof execution finished).
-- `status: "rejected"` means declined.
+- `status: "rejected"` records a veto.
+- For **Hold off**, pass `status: "deferred"`. The source conversation receives
+  `move.deferred` without waking the proposer. Saved answers stay on the Move; no callbacks run. The tool accepts only `made`, `rejected`,
+  and `deferred` as status values. `later` and `held` are legacy values the
+  runtime reads as `deferred`, not valid tool inputs.
 - `response`: structured user answers keyed by block id.
 
-Never infer approval from silence. "Later" is not rejection. Verify downstream
+Never infer approval from silence. **Hold off** is not rejection. Verify downstream
 execution before reporting work complete, and report pending or failed
 execution separately from approval.
 
 ## Inspection
 
-- `proxy_moves_read`: omit `id` to list Moves by `status` (`pending`, `made`,
-  `rejected`, `deferred`, `cancelled`) or `about_id`; pass `id` to inspect one
+- `proxy_moves_read`: omit `id` to list Moves by `status` (`pending`, `deferred`,
+  `feedback`, `made`, `rejected`, `failed`, `cancelled`) or `about_id`; pass `id` to inspect one
   Move's full blocks, response data, quick actions, and linked subjects.
-- `proxy_moves_propose`: create a new pending Move or revise an existing
-  pending Move by `id`.
-- `proxy_delete_move`: withdraw or remove a Move that should no longer stand.
+- `proxy_moves_propose`: create a pending Move or revise a `pending`, `deferred`,
+  or `feedback` Move by `id` for another review.
+- `proxy_delete_move`: withdraw your own `pending`, `deferred`, or `feedback` Move.
 
 ## Good Move Smell
 
