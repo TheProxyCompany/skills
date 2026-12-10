@@ -18,6 +18,10 @@ progress as an entry on the relevant Life Map subject with `proxy_mutate`
 instead. Do not execute an action that requires the person's authority until
 they grant it.
 
+Use `mail_send` to prepare external email for approval. For a reply, pass the
+parent message ID as `reply_to_id`. Each email gets its own card with the sender,
+recipients, subject and body. Approval sends that draft; no second tool call is needed.
+
 ## Core Shape
 
 Use `proxy_moves_propose` to create a Move or revise one awaiting a decision.
