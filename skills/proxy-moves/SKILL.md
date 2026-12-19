@@ -56,6 +56,7 @@ Block types:
 - `text`: `content`, one or two short plain sentences max.
 - `choice`: `question` and `options`; single answer.
 - `multi_choice`: `question` and `options`; multiple answers.
+- `ranking`: `question` and `options`; drag-to-order ranked choice voting.
 - `freeform`: `question` and optional `placeholder`; open-ended input.
 - `diff`: `before` and `after`.
 - `before_after`: text in `before`/`after`, screenshots in `before_image`/
@@ -68,7 +69,7 @@ Block types:
 - `section`: `label` and `children`.
 - `row` / `column`: layout blocks with `children` (optional `weight` 1 to 12,
   nested up to 4 levels). Keep interactive blocks (`choice`, `multi_choice`,
-  `freeform`) at the top level, not inside a row or column.
+  `ranking`, `freeform`) at the top level, not inside a row or column.
 
 Give interactive blocks an `id`; user answers return keyed by it.
 
@@ -98,6 +99,29 @@ engineering ticket or system log.
   long clause.
 - **High-stakes / legal / review Moves:** For sensitive provenance, attribution,
   or risk-hedge rules, load [accuracy-guardrails.md](references/accuracy-guardrails.md).
+
+## Co-Creation and Multi-Section Moves
+
+For creative work, visual layouts, product copy, naming, and team decisions, do
+not force one take-it-or-leave-it approval. Let the person remix pieces and
+choose exact verbatim wording:
+
+1. **Lead with one concrete visual or draft artifact:** Show a 2x2 image grid,
+   UI mockup, or ready draft up top (`image`, `before_after`, or `copyable`) so
+   the person reacts to real work instead of abstract descriptions.
+2. **Break the decision into 3 to 4 independent picker sections:** Stack 3 to 4
+   top-level `choice` or `multi_choice` blocks, each focused on one independent
+   dimension (for example: visual direction, exact verbatim headline, centerpiece
+   or layout detail, exact verbatim message or destination). Write copy options
+   as the exact words that will ship.
+3. **Use `ranking` for multi-human or team preferences:** When several proxies
+   are polling their humans on shared options, use a `ranking` block so everyone
+   can submit ranked-choice preferences cleanly.
+4. **End with one optional `freeform` tweaks box:** Give the person a single
+   low-friction place to mix and match across options or add a final note.
+
+Keep every question, section label, and option in plain everyday English (no
+raw markdown clutter, no backticks, no em dashes, no internal jargon).
 
 ## Good vs. Bad Moves
 
