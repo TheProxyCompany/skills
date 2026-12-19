@@ -108,8 +108,11 @@ expose that axis as a **degree of freedom** on the Move so the person can steer
 it directly:
 
 1. **Lead with concrete alternate futures:** Show 3 or 4 genuinely different
-   directions up top (a 2x2 visual grid, UI mockups, or contrasting drafts) so
-   the person reacts to real contrast instead of a blank page.
+   directions up top (a 2x2 visual grid for posters/artwork, separate full-size
+   images for UI mockups, or contrasting drafts) so the person reacts to real
+   contrast instead of a blank page. For UI mockup Moves, never cram options
+   into a 2x2 collage: always show separate full-size images (one per option)
+   with minimal text so every detail is legible at native scale.
 2. **Factorize into 3 to 4 orthogonal axes:** Stack 3 to 4 top-level `choice`
    or `multi_choice` blocks, one per independent degree of freedom (for example:
    visual direction, centerpiece or layout, exact verbatim headline, exact
