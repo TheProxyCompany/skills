@@ -100,28 +100,35 @@ engineering ticket or system log.
 - **High-stakes / legal / review Moves:** For sensitive provenance, attribution,
   or risk-hedge rules, load [accuracy-guardrails.md](references/accuracy-guardrails.md).
 
-## Co-Creation and Multi-Section Moves
+## Steering by Degrees of Freedom (Co-Creation Moves)
 
-For creative work, visual layouts, product copy, naming, and team decisions, do
-not force one take-it-or-leave-it approval. Let the person remix pieces and
-choose exact verbatim wording:
+Moves are for steering, not rubber-stamping. Any time an agent is about to make
+an implicit taste, copy, framing, or scope decision on the person's behalf,
+expose that axis as a **degree of freedom** on the Move so the person can steer
+it directly:
 
-1. **Lead with one concrete visual or draft artifact:** Show a 2x2 image grid,
-   UI mockup, or ready draft up top (`image`, `before_after`, or `copyable`) so
-   the person reacts to real work instead of abstract descriptions.
-2. **Break the decision into 3 to 4 independent picker sections:** Stack 3 to 4
-   top-level `choice` or `multi_choice` blocks, each focused on one independent
-   dimension (for example: visual direction, exact verbatim headline, centerpiece
-   or layout detail, exact verbatim message or destination). Write copy options
-   as the exact words that will ship.
-3. **Use `ranking` for multi-human or team preferences:** When several proxies
-   are polling their humans on shared options, use a `ranking` block so everyone
-   can submit ranked-choice preferences cleanly.
-4. **End with one optional `freeform` tweaks box:** Give the person a single
-   low-friction place to mix and match across options or add a final note.
+1. **Lead with concrete alternate futures:** Show 3 or 4 genuinely different
+   directions up top (a 2x2 visual grid, UI mockups, or contrasting drafts) so
+   the person reacts to real contrast instead of a blank page.
+2. **Factorize into 3 to 4 orthogonal axes:** Stack 3 to 4 top-level `choice`
+   or `multi_choice` blocks, one per independent degree of freedom (for example:
+   visual direction, centerpiece or layout, exact verbatim headline, exact
+   verbatim message or destination). Pre-select your best recommendation on each
+   axis so one tap still ships if you nailed it, and write every copy option as
+   the exact words that will ship.
+3. **Use `ranking` for multi-human preferences:** When several proxies poll
+   their humans on shared options, use a `ranking` block so the team can submit
+   ranked-choice preferences cleanly.
+4. **Keep it one stage unless Stage 1 unlocks Stage 2:** Default to one crisp
+   mixing-board Move. Only split into two stages (such as a fast mood board
+   first, then the finished artifact Move) when the first choice genuinely
+   changes what the second stage can build.
+5. **End with one optional `freeform` tweaks box:** Give the person one clean
+   slot to combine pieces or add a final note.
 
 Keep every question, section label, and option in plain everyday English (no
-raw markdown clutter, no backticks, no em dashes, no internal jargon).
+raw markdown clutter, no backticks, no em dashes, no internal jargon). See the
+canonical exemplar in [gold-standard-cocreation-move.md](references/gold-standard-cocreation-move.md).
 
 ## Good vs. Bad Moves
 
