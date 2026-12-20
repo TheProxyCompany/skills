@@ -4,7 +4,8 @@ description: >
   Connect and use Proxy's MCP server from agent clients. Use when configuring
   Proxy as a Streamable HTTP MCP server, setting bearer-token environment
   variables, checking available Proxy tools, or debugging agent access to Proxy
-  Life Map, Moves, Parties, local context, and tool surfaces.
+  Life Map, Moves, Parties, local context, and tool surfaces. Covers proactive
+  notifications with proxy_notify and reminders about pending Moves.
 ---
 
 # Proxy MCP
@@ -40,10 +41,15 @@ After connecting, verify the tool surface before doing work:
   overview (`mode: "overview"`), and recent activity (`mode: "recent"`).
 - `proxy_analyze` and `proxy_simulate` for leverage, goal odds, gradients, and
   counterfactual simulations.
-- `proxy_mutate` for creating or updating nodes, appending entries, and wiring
-  or removing edges.
+- `proxy_mutate` for creating or updating nodes, appending entries, and
+  wiring or removing edges.
+- `proxy_delete` for deleting a node or an entry.
 - `proxy_moves_propose`, `proxy_moves_read`, `proxy_make_move`, and
   `proxy_delete_move` for Moves.
+- `proxy_notify` for short updates on the user's iPhone and Mac. Both fields
+  must be nonblank (`title <= 120` characters, `body <= 500` characters).
+  Optional `data` must be a JSON object (pass `{"move_id": "<id>"}` to open a
+  Move on tap). Use a Move for decisions.
 - `proxy_submit_feedback` for a user-approved diagnostic product report with
   the user's verbatim words, relevant logs, and a Proxy-window screenshot.
 
@@ -62,6 +68,56 @@ If the client can list tools but tool calls fail, check:
 - Never print bearer tokens or personal keys into chat, logs, commits, or docs.
 - Preserve exact tool error messages when reporting failures.
 - If multiple Proxy instances are open, verify which one owns the MCP endpoint.
+
+## Proactive Notifications
+
+Stay silent on routine checks when nothing actionable has changed.
+Match each update to the stakes for the user.
+
+- **Low stakes.** For everyday news, small wins, or a vendor saying "You're
+  in the final stage," be warm, playful, and witty. Where an image can be shown
+  (such as a Move `image` block, chat attachment, or Proxy Page), a crisp
+  Bleacher Report-style quote card works too: `THE PROXY COMPANY` at the
+  top-left, a smaller translucent `P` cutout at the top-right.
+- **High stakes.** For serious, urgent, sensitive, financial, or legal news,
+  including an outage or an unhappy investor email, use somber, direct,
+  plain-spoken prose. No jokes, banter, or cute formatting.
+
+When teammates are waiting on a time-sensitive decision, the user's personal
+Proxy must confirm the Move is still pending with `proxy_moves_read`, then
+escalate it once per pending Move across all checks. The alert sent when the
+Move was created does not count as an escalation.
+
+Before each alert, claim its channel in the Life Map with `proxy_mutate`.
+Use `proxy_notify` or `fast-reach` for `<channel>` and the actual Move ID:
+
+```json
+{
+  "format": "json",
+  "append_entries": [{
+    "entry_type": "note",
+    "content": "Reminder about <move_title> via <channel>.",
+    "author": "proxy",
+    "about": ["<move_id>"],
+    "dedupe_key": "escalation:<move_id>:<channel>"
+  }]
+}
+```
+
+Send only if `append_entries[0].op` is `appended`. A `deduplicated` result or
+an `already exists` error means the channel was already claimed. Skip it.
+
+If `proxy_notify` returns `success: false` or the fast-reach channel confirms
+nothing was sent, release only that channel's new claim with `proxy_delete`
+(`id` set to `append_entries[0].id`, `entity_type: "entry"`) so a later check
+can retry. Keep the claim for queued, pending, or unconfirmed sends.
+
+Alert only the user via `proxy_notify` (with `data: {"move_id": "<id>"}` so a
+tap opens the exact Move) plus any configured direct fast-reach channel that
+reaches the user without staging a second Move. Name the decision and any
+known deadline. A `queued` result from `proxy_notify` means at least one
+notification queue accepted the request, not confirmed delivery. Each message
+to a third party requires its own approved Move.
 
 ## Related Skills
 
