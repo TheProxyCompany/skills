@@ -84,11 +84,13 @@ Match each update to the stakes for the user.
   plain-spoken prose. No jokes, banter, or cute formatting.
 
 When teammates are waiting on a time-sensitive decision, the user's personal
-Proxy must confirm the Move is still pending with `proxy_moves_read`, then
-escalate it once per pending Move across all checks. The alert sent when the
-Move was created does not count as an escalation.
+Proxy handles reminders. On paired Macs, only the Mac assigned to run the
+reminder checks may claim or send. Use the same Mac for the life of the Move.
+If the assignment is unclear, stay silent.
 
-Before each alert, claim its channel in the Life Map with `proxy_mutate`.
+Before each reminder, confirm the Move is still pending with `proxy_moves_read`.
+Escalate once per channel across all checks. The initial Move alert does not
+count. Claim the channel in the Life Map with `proxy_mutate` before sending.
 Use `proxy_notify` or `fast-reach` for `<channel>` and the actual Move ID:
 
 ```json
