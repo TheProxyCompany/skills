@@ -82,9 +82,10 @@ engineering ticket or system log.
   short, natural plain English that a non-technical reader understands at a
   glance.
 - **No developer clutter on the card:** Never put grey inline code boxes
-  (backticks), em dashes, file paths, commit SHAs, branch names, database field
-  names, or internal system IDs in `title`, `lede`, `context`, `choice` option
-  labels, or `resolve_label`.
+  (backticks), em dashes (use commas, colons, parentheses, or periods instead),
+  file paths, commit SHAs, branch names, database field names, or internal
+  system IDs in `title`, `lede`, `context`, `choice` option labels, or
+  `resolve_label`. The plural of Proxy is always Proxy (never Proxies).
 - **3-second skim test:** If the person cannot grasp the call in three seconds,
   cut half the words before calling `proxy_moves_propose`.
 - **Zero triple-text:** Never restate `title` in `lede`, or `lede` in
@@ -98,6 +99,19 @@ engineering ticket or system log.
   long clause.
 - **High-stakes / legal / review Moves:** For sensitive provenance, attribution,
   or risk-hedge rules, load [accuracy-guardrails.md](references/accuracy-guardrails.md).
+
+## Degrees of Freedom & Visual Options
+
+- **Moves Degrees-of-Freedom law:** Never ask "what should I do here?" or hand
+  the person an open-ended homework prompt. Decompose every taste, creative,
+  comms, or product decision into its real independent degrees of freedom:
+  concrete, finished options paired with independent pickers (for layout,
+  interaction, tone, or angle) so the person can pick and mix in one pass.
+- **Individual full-resolution `image` blocks (never collages):** When
+  presenting visual options (mockups, designs, concepts, or UI paradigms),
+  always attach separate individual full-resolution `image` blocks (typically 4
+  to 5, one per option). Never combine options into a single collage or 2x2
+  contact sheet.
 
 ## Good vs. Bad Moves
 
@@ -160,6 +174,8 @@ execution separately from approval.
 - Zero backticks, zero em dashes, zero file paths, and zero commit SHAs appear
   anywhere on the card face.
 - Visual or draft blocks carry the weight while prose stays out of the way.
+- Visual options ship as separate individual full-resolution `image` blocks,
+  never as a single collage or 2x2 contact sheet.
 - The primary button names the real action in plain English.
 
 For synthetic regression checks, see [copy-regressions.json](references/copy-regressions.json)
