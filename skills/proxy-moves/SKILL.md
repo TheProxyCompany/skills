@@ -137,6 +137,27 @@ Keep every question, section label, and option in plain everyday English (no
 raw markdown clutter, no backticks, no em dashes, no internal jargon). See the
 canonical exemplar in [gold-standard-cocreation-move.md](references/gold-standard-cocreation-move.md).
 
+## Tufte Discipline for Move Visuals and Tables
+
+When a Move attaches charts, screenshots, `before_after` frames, or `data`
+tables, apply Tufte quantitative design discipline so the person can judge the
+evidence at a glance:
+
+- **Aligned before/after frames:** Keep `before_image` and `after_image` in the
+  same visual frame (identical crop bounds, zoom scale, and axes). Never crop
+  or rescale one side to exaggerate a difference.
+- **Direct labels, honest scales, zero chartjunk:** Strip heavy borders,
+  redundant gridlines, 3D effects, shadows, and floating legend boxes from
+  charts attached to `image` blocks. Label lines and bars directly on the data,
+  pair every metric with a baseline or delta, and reserve strong color strictly
+  for the focal change or warning. Never generate quantitative charts with a
+  diffusion image model; render them from code (HTML/SVG or matplotlib).
+- **Scannable `data` tables:** Sort rows by analytical meaning (largest impact,
+  cost, or delta first) rather than alphabet unless lookup is the task. Keep
+  units and precision consistent down every column, include deltas or baselines
+  so the person never has to mentally subtract, and use prose instead of a
+  table or chart when the whole point is one sentence.
+
 ## Good vs. Bad Moves
 
 1. **Personal Plan (Booking Dinner)**
@@ -200,6 +221,8 @@ execution separately from approval.
 - Visual or draft blocks carry the weight while prose stays out of the way.
 - Visual options ship as separate individual full-resolution `image` blocks,
   never as a single collage or 2x2 contact sheet.
+- Charts, `before_after` frames, and `data` tables use aligned scales, direct
+  labels, analytical sorting, and zero chartjunk.
 - The primary button names the real action in plain English.
 
 For synthetic regression checks, see [copy-regressions.json](references/copy-regressions.json)
