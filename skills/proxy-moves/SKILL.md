@@ -83,9 +83,10 @@ engineering ticket or system log.
   short, natural plain English that a non-technical reader understands at a
   glance.
 - **No developer clutter on the card:** Never put grey inline code boxes
-  (backticks), em dashes, file paths, commit SHAs, branch names, database field
-  names, or internal system IDs in `title`, `lede`, `context`, `choice` option
-  labels, or `resolve_label`.
+  (backticks), em dashes (use commas, colons, parentheses, or periods instead),
+  file paths, commit SHAs, branch names, database field names, or internal
+  system IDs in `title`, `lede`, `context`, `choice` option labels, or
+  `resolve_label`. The plural of Proxy is always Proxy (never Proxies).
 - **3-second skim test:** If the person cannot grasp the call in three seconds,
   cut half the words before calling `proxy_moves_propose`.
 - **Zero triple-text:** Never restate `title` in `lede`, or `lede` in
@@ -102,19 +103,20 @@ engineering ticket or system log.
 
 ## Steering by Degrees of Freedom (Co-Creation Moves)
 
-Moves are for steering, not rubber-stamping. Any time an agent is about to make
-an implicit taste, copy, framing, or scope decision on the person's behalf,
-expose that axis as a **degree of freedom** on the Move so the person can steer
-it directly:
+Moves are for steering, not rubber-stamping. Never ask "what should I do here?"
+or hand the person an open-ended homework prompt. Any time an agent is about to
+make an implicit taste, creative, copy, framing, or scope decision on the
+person's behalf, decompose it into its real independent **degrees of freedom**
+on the Move so the person can pick and mix in one pass:
 
-1. **Lead with concrete alternate futures:** Show 3 or 4 genuinely different
-   directions up top (a 2x2 visual grid for posters/artwork, separate full-size
-   images for UI mockups, or contrasting drafts) so the person reacts to real
-   contrast instead of a blank page. For UI mockup Moves, always start from a real
-   before-screenshot of the app edited in place (never generated from scratch),
-   and never cram options into a 2x2 collage: show separate full-size images
-   (one per option) with minimal text so every detail is legible at native
-   scale.
+1. **Lead with concrete alternate futures (individual full-resolution `image`
+   blocks, never collages):** Show 3 to 5 genuinely different directions up top
+   (separate full-resolution `image` blocks, one per option, or contrasting
+   drafts) so the person reacts to real contrast instead of a blank page. Never
+   combine options into a single collage or 2x2 contact sheet. For UI mockup
+   Moves, always start from a real before-screenshot of the app edited in place
+   (never generated from scratch) with minimal text so every detail is legible
+   at native scale.
 2. **Factorize into 3 to 4 orthogonal axes:** Stack 3 to 4 top-level `choice`
    or `multi_choice` blocks, one per independent degree of freedom (for example:
    visual direction, centerpiece or layout, exact verbatim headline, exact
@@ -196,6 +198,8 @@ execution separately from approval.
 - Zero backticks, zero em dashes, zero file paths, and zero commit SHAs appear
   anywhere on the card face.
 - Visual or draft blocks carry the weight while prose stays out of the way.
+- Visual options ship as separate individual full-resolution `image` blocks,
+  never as a single collage or 2x2 contact sheet.
 - The primary button names the real action in plain English.
 
 For synthetic regression checks, see [copy-regressions.json](references/copy-regressions.json)
