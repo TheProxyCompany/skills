@@ -56,6 +56,7 @@ Block types:
 - `text`: `content`, one or two short plain sentences max.
 - `choice`: `question` and `options`; single answer.
 - `multi_choice`: `question` and `options`; multiple answers.
+- `ranking`: `question` and `options`; drag-to-order ranked choice voting.
 - `freeform`: `question` and optional `placeholder`; open-ended input.
 - `diff`: `before` and `after`.
 - `before_after`: text in `before`/`after`, screenshots in `before_image`/
@@ -68,7 +69,7 @@ Block types:
 - `section`: `label` and `children`.
 - `row` / `column`: layout blocks with `children` (optional `weight` 1 to 12,
   nested up to 4 levels). Keep interactive blocks (`choice`, `multi_choice`,
-  `freeform`) at the top level, not inside a row or column.
+  `ranking`, `freeform`) at the top level, not inside a row or column.
 
 Give interactive blocks an `id`; user answers return keyed by it.
 
@@ -82,9 +83,10 @@ engineering ticket or system log.
   short, natural plain English that a non-technical reader understands at a
   glance.
 - **No developer clutter on the card:** Never put grey inline code boxes
-  (backticks), em dashes, file paths, commit SHAs, branch names, database field
-  names, or internal system IDs in `title`, `lede`, `context`, `choice` option
-  labels, or `resolve_label`.
+  (backticks), em dashes (use commas, colons, parentheses, or periods instead),
+  file paths, commit SHAs, branch names, database field names, or internal
+  system IDs in `title`, `lede`, `context`, `choice` option labels, or
+  `resolve_label`. The plural of Proxy is always Proxy (never Proxies).
 - **3-second skim test:** If the person cannot grasp the call in three seconds,
   cut half the words before calling `proxy_moves_propose`.
 - **Zero triple-text:** Never restate `title` in `lede`, or `lede` in
@@ -98,6 +100,42 @@ engineering ticket or system log.
   long clause.
 - **High-stakes / legal / review Moves:** For sensitive provenance, attribution,
   or risk-hedge rules, load [accuracy-guardrails.md](references/accuracy-guardrails.md).
+
+## Steering by Degrees of Freedom (Co-Creation Moves)
+
+Moves are for steering, not rubber-stamping. Never ask "what should I do here?"
+or hand the person an open-ended homework prompt. Any time an agent is about to
+make an implicit taste, creative, copy, framing, or scope decision on the
+person's behalf, decompose it into its real independent **degrees of freedom**
+on the Move so the person can pick and mix in one pass:
+
+1. **Lead with concrete alternate futures (individual full-resolution `image`
+   blocks, never collages):** Show 3 to 5 genuinely different directions up top
+   (separate full-resolution `image` blocks, one per option, or contrasting
+   drafts) so the person reacts to real contrast instead of a blank page. Never
+   combine options into a single collage or 2x2 contact sheet. For UI mockup
+   Moves, always start from a real before-screenshot of the app edited in place
+   (never generated from scratch) with minimal text so every detail is legible
+   at native scale.
+2. **Factorize into 3 to 4 orthogonal axes:** Stack 3 to 4 top-level `choice`
+   or `multi_choice` blocks, one per independent degree of freedom (for example:
+   visual direction, centerpiece or layout, exact verbatim headline, exact
+   verbatim message or destination). Pre-select your best recommendation on each
+   axis so one tap still ships if you nailed it, and write every copy option as
+   the exact words that will ship.
+3. **Use `ranking` for multi-human preferences:** When several proxies poll
+   their humans on shared options, use a `ranking` block so the team can submit
+   ranked-choice preferences cleanly.
+4. **Keep it one stage unless Stage 1 unlocks Stage 2:** Default to one crisp
+   mixing-board Move. Only split into two stages (such as a fast mood board
+   first, then the finished artifact Move) when the first choice genuinely
+   changes what the second stage can build.
+5. **End with one optional `freeform` tweaks box:** Give the person one clean
+   slot to combine pieces or add a final note.
+
+Keep every question, section label, and option in plain everyday English (no
+raw markdown clutter, no backticks, no em dashes, no internal jargon). See the
+canonical exemplar in [gold-standard-cocreation-move.md](references/gold-standard-cocreation-move.md).
 
 ## Good vs. Bad Moves
 
@@ -160,6 +198,8 @@ execution separately from approval.
 - Zero backticks, zero em dashes, zero file paths, and zero commit SHAs appear
   anywhere on the card face.
 - Visual or draft blocks carry the weight while prose stays out of the way.
+- Visual options ship as separate individual full-resolution `image` blocks,
+  never as a single collage or 2x2 contact sheet.
 - The primary button names the real action in plain English.
 
 For synthetic regression checks, see [copy-regressions.json](references/copy-regressions.json)
