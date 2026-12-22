@@ -94,6 +94,10 @@ engineering ticket or system log.
   `diff`, `choice`) speaks for itself, leave `context` empty.
 - **Show, do not describe:** Prefer an `image`, `copyable`, `diff`, or
   `before_after` block over explanatory paragraphs.
+- **Deliver visuals inline and inspect renders first:** Share generated images
+  inline in chat or Move `image` blocks rather than popping open Preview windows
+  or dropping raw local file paths, and visually inspect every generated image
+  or render yourself before announcing it as ready.
 - **State every consequence plainly:** Keep cost, recipients, bookings, and
   irreversibility unmistakable before the person taps. Every real action a
   choice triggers belongs on its own clear line rather than tucked inside a
