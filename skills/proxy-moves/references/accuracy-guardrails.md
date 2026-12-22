@@ -17,6 +17,14 @@ are sensitive.
 
 ## Scope & State Integrity
 
+- Pass the Zero-Context Gate before staging: a reader with zero prior
+  conversation context must understand what they are approving, why you
+  recommend it, and what they would lose by choosing differently.
+- State concrete tradeoffs explicitly, including what survives versus what gets
+  dropped. Never compress multi-item calls into blind checkbox lists with bare
+  counts or IDs (such as `"Collapse X (5 PRs)"`).
+- Never stage a Move to ask permission for read-only research, auditing, or
+  clustering.
 - Do not turn diverted attention into a formally paused project.
 - Do not treat missing channel data as proof that an event or reply did not
   happen.
