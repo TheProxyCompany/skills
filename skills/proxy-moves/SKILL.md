@@ -9,14 +9,38 @@ description: >
 
 # Proxy Moves
 
-A Move is an agent proposal that waits for the person's call. It packages the
-evidence needed to judge a decision, plus the exact control to carry it out.
+A Move transfers a decision to the person, not the research required to make it.
+It packages the finished legwork, clear tradeoffs, and exact control needed to
+act on one call.
 
 Use a Move only when you need human judgment or authority. Do not ask again for
-work already authorized, and never turn a status update into a fake vote. Log
+work already authorized, never use a Move to ask permission for read-only
+research or clustering, and never turn a status update into a fake vote. Log
 progress as an entry on the relevant Life Map subject with `proxy_mutate`
 instead. Do not execute an action that requires the person's authority until
 they grant it.
+
+## The Zero-Context Gate
+
+Before staging any Move, test it against this bar:
+
+> Could someone with zero prior conversation context understand what they are
+> approving, why you are recommending it, and what they would lose by choosing
+> differently?
+
+If the answer is no, the work is not finished. Go back and finish the research,
+comparison, or drafting before calling `proxy_moves_propose`.
+
+Reject these failure modes before staging:
+
+- **Blind checkbox lists with bare counts or IDs:** Never ship options like
+  `"Collapse X (5 PRs)"` or bare item counts that force the person to go read
+  raw threads, diffs, or tickets to know what is inside.
+- **Permission Moves for read-only work:** Never stage a Move asking whether to
+  investigate, audit, compare, or cluster items. Do the read-only work first and
+  stage a Move only when a concrete decision needs human judgment.
+- **Missing tradeoffs:** Never omit what survives versus what gets dropped, what
+  each option costs, or what the person gives up by choosing differently.
 
 Use `mail_send` to prepare external email for approval. For a reply, pass the
 parent message ID as `reply_to_id`. Each email gets its own card with the sender,
@@ -192,6 +216,11 @@ execution separately from approval.
 
 ## Good Move Smell
 
+- It passes the Zero-Context Gate: a reader with zero prior context understands
+  what they are approving, why you recommend it, and what they lose by choosing
+  differently.
+- It states concrete tradeoffs, including what survives versus what gets
+  dropped, with no blind checkbox lists of bare counts or IDs.
 - The title names the call in 2 to 6 plain words.
 - The lede states the payoff in one smooth sentence.
 - Context is omitted unless it genuinely changes the call.
