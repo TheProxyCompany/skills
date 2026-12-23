@@ -39,9 +39,9 @@ automated patrols and repeated status checks should pass a deterministic
 dedupe_key)`) or update node properties directly instead of appending duplicate
 `update` entries.
 
-## The 8-7-7 System
+## The 8-8-7 System
 
-The Trellis schema has 8 node types, 7 edge types, and 7 entry types. Use only
+The Trellis schema has 8 node types, 8 edge types, and 7 entry types. Use only
 these; a `category` node or a `DYNAMIC` edge found in old data is not a type
 to copy.
 
@@ -91,12 +91,17 @@ without another node, it NEEDS that node.
 **MAKES** expresses production or creation. An action MAKES the artifact it
 produces.
 
-**FOR** expresses purpose or beneficiary. It answers why something exists.
+**FOR** expresses forward purpose or beneficiary (`Action --for--> Goal`).
+
+**BECAUSE** expresses backward explanatory provenance (`X --because--> Y`, where
+`Y` is the earlier entry, event, condition, concept, entity, or action that
+caused `X` to exist). `BECAUSE` records origin and causal explanation without
+creating forward unmet-prerequisite blockers like `NEEDS`.
 
 **IMPACTS** expresses weighted causal influence (`weight` is set on `IMPACTS`
 edges only).
 
-Choose one of the seven edge types or leave the relationship unmodeled until it
+Choose one of the eight edge types or leave the relationship unmodeled until it
 is clearer.
 
 ### Entries
@@ -135,7 +140,7 @@ JSON.
   the server auto-resolves across all node kinds and entries.
 - **L0 (`detail: "l0"`, default):** Returns a compact `< 2 KB` header (`id`,
   `kind`, `name`, `phase`, `belief`, `updated_at`, bounded `description`),
-  `total_entries`, `children_count`, a 7-edge histogram (`about`, `for`, `has`,
+  `total_entries`, `children_count`, an 8-edge histogram (`about`, `because`, `for`, `has`,
   `impacts`, `makes`, `needs`, `wants`), and causal edges only (default
   `edges_limit: 12` on `l0`; `50` on `mode: "edges"`). Never dumps hundreds of
   entries or children by default.
@@ -143,8 +148,8 @@ JSON.
   max `50`, `entries_offset`, `entries_since`, `entry_types`) and compact child
   headers (`children_limit`).
 - **L2 (`detail: "l2"`):** Full untruncated content plus optional `depth: 1 | 2`
-  bounded k-hop causal DAG traversal (`makes`, `needs`, `for`, `impacts`,
-  `wants`, capped at 50 nodes) and `include_blockers: true`.
+  bounded k-hop causal DAG traversal (`makes`, `needs`, `for`, `because`,
+  `impacts`, `wants`, capped at 50 nodes) and `include_blockers: true`.
 - **Batch `ids: [...]`:** Hydrate up to 50 known IDs in a single call and a
   single graph snapshot instead of N serial reads.
 - **Edge & blocker queries:** Pass `mode: "summary"` for a compact edge
