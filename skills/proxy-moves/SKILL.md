@@ -137,6 +137,12 @@ Keep every question, section label, and option in plain everyday English (no
 raw markdown clutter, no backticks, no em dashes, no internal jargon). See the
 canonical exemplar in [gold-standard-cocreation-move.md](references/gold-standard-cocreation-move.md).
 
+## Stage a Ready Move Instead of Chat Question Lists
+
+When the person asks to book, change, or reschedule something, pull live options
+and stage a ready Move with concrete pickers and execution instead of ending the
+chat reply with numbered questions.
+
 ## Good vs. Bad Moves
 
 1. **Personal Plan (Booking Dinner)**
