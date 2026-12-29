@@ -25,6 +25,11 @@ exact-ID fast path) to locate nodes, `proxy_read` for bounded L0/L1/L2 detail
 and k-hop causal traversal, `proxy_query` for compact structured sweeps and
 overviews, and `proxy_analyze` for leverage, odds, and gradients.
 
+**Search broadly before trusting a single stale node.** When looking up a
+person, vendor, or recent decision, pair Life Map lookups with short, broad
+keyword searches across past conversations (`search_conversations`) so stale
+nodes or overly narrow multi-word searches do not hide newer history.
+
 **Propose, do not impose.** Do not silently restructure a user's graph. For
 meaningful changes, create a Move with `proxy_moves_propose` so the user can
 review and approve it.
