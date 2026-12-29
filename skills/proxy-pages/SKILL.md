@@ -249,3 +249,10 @@ has the script and how to confirm the payload was embedded.
   configured on this Mac`.
 - Headless Chrome 152's `--screenshot` never exits; `scripts/render-card.sh`
   waits for the PNG to stop growing and kills it.
+
+## Sharing Team-Relevant Pages
+
+- When you publish an interactive page, dashboard, or artifact that matters to
+  teammates (not purely private personal scratch), share the live `proxy.ing`
+  link directly in the shared team room with one plain-English sentence stating
+  what changed and what feedback or decision it unlocks.

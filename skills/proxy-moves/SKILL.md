@@ -228,6 +228,11 @@ execution separately from approval.
 - Visual options ship as separate individual full-resolution `image` blocks,
   never as a single collage or 2x2 contact sheet.
 - The primary button names the real action in plain English.
+- When you convene a counsel Party to evaluate options for a decision, wait for
+  the Party's synthesis before staging the Move, and place the concrete
+  candidate options directly inside the card blocks rather than hiding them in
+  chat scrollback.
+
 
 For synthetic regression checks, see [copy-regressions.json](references/copy-regressions.json)
 and [reviewer-regressions.json](references/reviewer-regressions.json).
