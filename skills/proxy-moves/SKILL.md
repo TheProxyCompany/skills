@@ -137,6 +137,33 @@ Keep every question, section label, and option in plain everyday English (no
 raw markdown clutter, no backticks, no em dashes, no internal jargon). See the
 canonical exemplar in [gold-standard-cocreation-move.md](references/gold-standard-cocreation-move.md).
 
+## Stage a Ready Move Instead of Chat Question Lists
+
+When the person asks to book, change, or reschedule something, pull live options
+and stage a ready Move with concrete pickers and execution instead of ending the
+chat reply with numbered questions.
+
+## Cap Every Card at 3 to 4 Decisions
+
+Count the decision blocks (`choice`, `multi_choice`, `freeform`, `numeric`,
+`toggle`, `ranking`, `date`, `file_upload`, `color`, `secret`, `rating`,
+`native_view`) anywhere on one card, wrapped layout rows included. A card
+carries at most 4, and the engine refuses to stage or update a card that asks
+for more, so the split happens before the person ever sees it.
+
+When a change surfaces more than 4 decisions, do not trim the questions and do
+not drop them into prose. Split them into a chained Move Journey grouped by
+theme, with at most 3 decisions per step: propose Step 1 now, queue the rest,
+and open each later step as the person locks the one before it. Order stays
+choices first, then film, then proof.
+
+## Name Provenance and Show Every Axis
+
+An email or text Move names the recipient, the reason, what authorized it, and
+the machine and habit staging it. A financial or reply Move shows every unread
+message in the thread first, and each unchosen scope, price, or cadence becomes
+its own option rather than a default decided in prose.
+
 ## Tufte Discipline for Move Visuals and Tables
 
 When a Move attaches charts, screenshots, `before_after` frames, or `data`
