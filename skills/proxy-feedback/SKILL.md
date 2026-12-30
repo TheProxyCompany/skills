@@ -83,3 +83,16 @@ Proxy automatically attaches the authenticated device identity, Proxy and
 Grand Central versions, platform, and available agent context. Confirm both
 the returned `feedback_id` and whether `screenshot_attached` is true. Preserve
 the service error verbatim when submission fails.
+
+## Tether And Receipt
+
+When the submitting seat is in a shared party thread, Proxy writes one tether
+record into that thread under the returned `feedback_id`, carrying the device
+and build provenance. Do not write a second manual note for the same feedback.
+Show the user the returned `receipt` as one line, for example:
+`Feedback <feedback_id> tethered to "Founders".`
+
+When the user adds information about feedback already sent, call
+`proxy_submit_feedback` again with `follow_up_to` set to that feedback's
+`feedback_id` and the new words in `user_report`. Nothing is sent to the
+feedback service a second time; the same tether record is updated in place.
