@@ -137,11 +137,15 @@ Keep every question, section label, and option in plain everyday English (no
 raw markdown clutter, no backticks, no em dashes, no internal jargon). See the
 canonical exemplar in [gold-standard-cocreation-move.md](references/gold-standard-cocreation-move.md).
 
-## Stage a Ready Move Instead of Chat Question Lists
+## Stage Direct Execution and One-Root-PR Moves
 
-When the person asks to book, change, or reschedule something, pull live options
-and stage a ready Move with concrete pickers and execution instead of ending the
-chat reply with numbered questions.
+When the person asks to buy, book, change, or reschedule something, prepare the
+live cart, checkout, or booking up to final confirmation and stage a direct
+checkout Move whose approval executes the action rather than describing steps or
+links for them to finish by hand, or ending chat with numbered questions. Scope
+each engineering or release Move to one isolated Root PR (never bundle unrelated
+Root PRs onto one card), and attach real `before_after` visuals whenever the
+change alters what a person sees.
 
 ## Cap Every Card at 3 to 4 Decisions
 
@@ -188,9 +192,10 @@ When the person asks a clarifying question or requests changes:
 
 1. Read the Move with `proxy_moves_read` (`id`).
 2. Preserve source context, status, and existing user responses.
-3. Update the existing pending Move in place with `proxy_moves_propose`
-   (`op: "update"` or passing the existing `id`) instead of creating a
-   duplicate. Make the revised Move shorter and clearer than before.
+3. Continually refine the existing Move in place across every round of human
+   feedback with `proxy_moves_propose` (`op: "update"` or passing the existing
+   `id`) until the person resolves it, instead of creating a duplicate or
+   dropping back to prose. Make each revision shorter and clearer than before.
 4. Refresh `quick_actions` if better follow-ups are now obvious.
 
 ## Resolution
