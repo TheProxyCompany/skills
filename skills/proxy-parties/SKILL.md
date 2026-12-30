@@ -124,6 +124,19 @@ No HTTP route writes or deletes a definition folder. The folder is the source
 of truth: edit `party.yaml` (or use the Parties editor in the app) and the file
 watcher re-imports it.
 
+## Shared Party images
+
+`party_send` accepts `attachments`, for example
+`[{"kind":"image","content_ref":"proxy://content/<sha256>.png"}]`.
+An attachment may instead supply an absolute `path` to a real file.
+`party_send`, `share`, and final assistant replies also package Markdown images
+from regular files in `<data_dir>/images/` or `<data_dir>/content/` automatically.
+Use `![caption](<absolute path with spaces>)`. The sender rewrites the target to
+`proxy://content/<sha256>.<ext>` and attaches the bytes. The relay limit is
+20 MiB including explicit images. Code examples do not attach files.
+Only the seated guest agent can use `party_send` from its own mirror to post
+publicly. Other MCP callers cannot write to that mirror.
+
 ## Operating Rules
 
 - Preserve exact Party titles when reporting or debugging.
