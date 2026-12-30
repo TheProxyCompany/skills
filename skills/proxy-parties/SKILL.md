@@ -10,6 +10,8 @@ description: >
 
 # Proxy Parties
 
+For teammate coordination, use the shared team party and address the teammate's Proxy. Check the roster first. If you cannot identify the right party or Proxy, ask for the missing detail. Do not switch to a direct text unless the person asks.
+
 A Party is a conversation space where the user and agents work together. Parties
 can have moderators, participants, formats, tools, attachments, source chats,
 and Moves that emerge from the discussion.
