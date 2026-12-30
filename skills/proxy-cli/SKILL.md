@@ -2,12 +2,14 @@
 name: proxy-cli
 description: >
   Control a running Proxy instance via the proxy CLI. Use when: running or creating
-  party sessions, sending messages to agents, firing standing parties, managing
+  party sessions, sending messages to agents, starting standing parties, managing
   agents/loadouts/models, checking system health, configuring harnesses/integrations,
-  inspecting Work and workspaces, or any programmatic interaction with Proxy.
+  inspecting Work and workspaces, generating or editing images, generating video,
+  or any programmatic interaction with Proxy.
   Triggers: "create a party", "send to proxy", "proxy session", "talk to agents",
-  "start a party about X", "fire the party", "proxy model", "proxy harness",
-  "proxy config", "proxy work".
+  "start a party about X", "start the party", "proxy model", "proxy harness",
+  "proxy config", "proxy work", "proxy image", "proxy video", "generate an image",
+  "generate a video".
   Requires Proxy to be running (port 51711 default, or $PROXY_PORT).
 ---
 
@@ -16,13 +18,13 @@ description: >
 Binary: `proxy`. `~/.local/bin/proxy` links to the copy inside the installed app bundle (`Proxy.app/Contents/MacOS/proxy-cli`); a worktree build carries its own copy in its bundle. Build only through `Proxy/scripts/dev_cycle.sh`.
 Requires: Proxy running on localhost:51711 (or `$PROXY_PORT`).
 
-`proxy --help` and `proxy <group> [<command>] -h` are the source of truth. Below the top level use `-h`: a nested `--help` falls through to the agent shortcut (last section) and errors. This reference was regenerated from the installed binary on 2026-09-02; when a command is missing here, `-h` wins.
+`proxy --help` and `proxy <group> [<command>] -h` are the source of truth. Below the top level use `-h`: a nested `--help` falls through to the agent shortcut (last section) and errors. This reference was checked command by command against the installed binary (2026.11.34) on 2026-11-13; when a command is missing here, `-h` wins.
 
 ## Global Flags
 
-- `-p, --port <PORT>` — HTTP port (default 51711, reads `$PROXY_PORT`)
-- `-f, --format json|human` — output format (default json)
-- `--host <HOST>` — target host (default 127.0.0.1)
+- `--port <PORT>`: HTTP port (default 51711, reads `$PROXY_PORT`). Long-only: `-p` is `party start --prompt`.
+- `-f, --format json|human`: output format (default json)
+- `--host <HOST>`: target host (default 127.0.0.1)
 
 Use `-f human` for readable output. Use default json when parsing responses programmatically.
 
@@ -84,13 +86,19 @@ proxy party definition list -f human      # id, name, device, cron, enabled, nex
 proxy party definition get <ID>
 proxy party definition enable <ID>        # sets schedule.enabled in party.yaml
 proxy party definition disable <ID>
-proxy party definition fire <ID> [--timeout SECS] [--json]   # fire now and stream to quiescence
-proxy party fire <ID> [--timeout SECS] [--json]              # same thing
+proxy party definition start <ID> [-m TEXT|@FILE|-] [-t TITLE] [-d DEVICE] [--timeout SECS] [--json]  # start now (quietly without -m, or dispatch message)
+proxy party start <ID> [-m TEXT|@FILE|-] [-t TITLE] [-d DEVICE] [--timeout SECS] [--json]             # same thing
 proxy party definition rollover <ID>      # close the current season, open the next
+proxy party definition continuation <ID>  # a definition's durable continuation state
+proxy party definition resume <ID>        # resume a paused or finished continuation loop
+proxy party share <ID> [--public | --private]   # print whether a party is public, or change it; a public party has a link on your proxy.ing address
+proxy add <LINK> [--device MACHINE] [--enable]  # add a party, agent or habit from someone's share link (https://<name>.proxy.ing/p/<id>/); it arrives switched off without --enable
 proxy party devices                       # mesh devices a manifest `device:` can name
 proxy party save <SESSION_ID>             # write a live session as a standing party folder
-proxy party bench [--definition ID | --conversation ID | --agents NAMES "prompt"] [--rounds N] [--json]
+proxy party bench [--definition ID | --conversation ID | --agents NAMES "prompt"] [--prompt-file PATH] [--flow DSL] [--rounds N] [--timeout SECS] [--include-transcript] [--json]
 ```
+
+`-t/--title` names the started session (for example `PR Review #444`). `-m/--message` (alias `-p/--prompt`) is the opening message this run carries out (literal text, `@path` to read a file, or `-` for stdin); omit it to start the session quietly without sending an opening message. `-d/--device` runs this one session on another mesh device (label, device id, or unique hex prefix) and overrides the manifest's `device:` pin. `--timeout` exits 124 if the party is not quiescent in time.
 
 ## Commands Reference
 
@@ -105,10 +113,16 @@ proxy party session delete <ID>
 proxy party session participants <ID>
 proxy party session add-participant <ID> '{"agent_id":"...","role":"participant"}'
 proxy party session add-external <ID> --thread <THREAD_ID> [--role ROLE] [--name NAME] [--agent-id A] [--loadout-id L]
+proxy party session add-address <ID> --username <USERNAME> [--agent AGENT] [--role ROLE] [--name NAME]   # seat another person's Proxy by proxy.ing address (their agent defaults to proxy)
+proxy party session address-participants <ID>     # address participants, and whether each let the party in
 proxy party session remove-participant <SESSION_ID> <PARTICIPANT_ID>
 proxy party session set-config <ID> [PARTICIPANT_ID] '{"working_directory":"..."}'
 proxy party session messages <ID> [--limit N] [--all] [--threads]
 proxy party session send <ID> --content "message" [--format-id FORMAT]
+proxy party session pause <ID>
+proxy party session stop <ID>
+proxy party session continuation <ID>             # durable continuation state, without firing
+proxy party session adopt <ID> --anchor <GOAL_NODE_ID> --from <ROLE> [--verdict-participant ID] [--deadline RFC3339] [--max-runs N] [--min-gap-minutes N]   # make a session a durable continuation loop
 proxy party search --query "text" [--limit N]
 proxy party format list
 proxy party format roles <FORMAT_ID>
@@ -129,9 +143,11 @@ proxy agent reset         # force-reset to registry defaults
 proxy agent defaults list [--scope party]
 proxy agent defaults set '{"scope":"party","role":"moderator","agent_id":"...","position":0}'
 proxy agent defaults remove '{"scope":"party","role":"moderator","agent_id":"..."}'
-proxy agent job list <AGENT_ID>           # agents/<ID>/jobs/<JOB_ID>.json recurring jobs
-proxy agent job set <AGENT_ID> '{"id":"morning","name":"Morning check","cron":"0 9 * * 1-5","prompt":"Review open work.","device":"Proxy Terminal 1"}'
-proxy agent job remove <AGENT_ID> <JOB_ID>
+proxy agent share <ID> [--public | --private]      # print whether an agent is public, or change it
+proxy agent habit list <AGENT_ID>         # agents/<ID>/habits/<HABIT_ID>.json recurring habits
+proxy agent habit set <AGENT_ID> '{"id":"morning","name":"Morning check","cron":"0 9 * * 1-5","prompt":"Review open work.","device":"always-on"}'
+proxy agent habit remove <AGENT_ID> <HABIT_ID>
+proxy agent habit share <AGENT_ID> <HABIT_ID> [--public | --private]
 ```
 
 ### Models
@@ -158,11 +174,11 @@ proxy provider key set <PROVIDER> <KEY>
 proxy provider key remove / status / test <PROVIDER>
 ```
 
-### Harnesses (Claude Code, Codex, OpenCode)
+### Harnesses (CLI agent runtimes)
 
 ```bash
 proxy harness list
-proxy harness status <ID>                 # claude-code, codex, opencode
+proxy harness status <ID>                 # claude-code, codex, opencode, openclaw, gemini-cli, hermes-agent, pi
 proxy harness configure / unconfigure <ID>
 proxy harness probe <ID>                  # ACP initialize/session handshake
 proxy harness connect / disconnect <ID>
@@ -217,7 +233,7 @@ proxy skill defaults
 
 ```bash
 proxy work                        # the Work feed (same as `proxy work ls [--hours N]`)
-proxy work sites                  # list workspaces
+proxy work sites [--state STATE] [--root PATH] [--conversation ID]   # list workspaces; `held` is an alias for the dirty_hold state
 proxy work site show <ID>         # one workspace with a live health probe
 proxy work site new [--root PATH | --root-id ID] [--kind git|folder|blank] [--data-root none|fresh|imported] [--wait]
 proxy work site lease <ID> [--conversation ID --participant ID | --move ID | --manual] [--goal NODE] [--lifetime firing|work] [--escape sandbox|push-branch|push|apply]
@@ -228,13 +244,33 @@ proxy work site unstick <ID>      # abort a frozen rebase/merge and clear stale 
 proxy work site path <ID>         # cd "$(proxy work site path <ID>)"
 proxy work draft <ID>             # what a workspace proposes: its draft against where it started
 proxy work root list / add <LABEL> [--path P] [--kind K] / rm
-proxy work pool [--root PATH] / set [--target N] [--max N] [--enabled BOOL] [--min-free-gb N] / warm [--root PATH]
+proxy work pool [--root PATH]     # pool status
+proxy work pool set [--root PATH] [--target N] [--max N] [--enabled true|false] [--min-free-gb N]
+proxy work pool warm [--root PATH]   # start one background provision without waiting
 proxy work env                    # the checkout you stand in: slot, port, data root, isolation, branch
 proxy work doctor                 # per-workspace health: dirty, unpushed, stuck, held, stranded, lost
 proxy work reconcile              # reconcile workspace rows against git and disk
 ```
 
 Whether `proxy work site merge` may push depends on the holder's escape right: `sandbox` keeps the work in the workspace, `push-branch` parks it on `work/<ID>`, `push` lets it reach main. A standing party grants the right per seat with `worksite.escape` in `party.yaml` (spelled `sandbox`, `push_branch`, `push` there).
+
+### Life Map
+
+Read-only queries over the Life Map. The MCP tools (`proxy_search`, `proxy_query`, `proxy_read`, `proxy_analyze`, `proxy_mutate`, ...) cover the same ground and also write; these are for a shell.
+
+```bash
+proxy map overview [--scope SCOPE] [--limit N] [--descriptions]   # recent activity ranked by structural weight
+proxy map recent [--scope SCOPE] [--limit N]
+proxy map search "<query>" [--limit N]                            # text and semantic search over nodes and entries
+proxy map get <ID>                                                # one node and its edges
+proxy map leverage [--scope SCOPE] [--leaf-only] [--limit N]      # actions ranked by leverage
+proxy map blockers <ID> [--scope SCOPE]                           # unmet NEEDS chains blocking a node
+proxy map odds <ID>                                               # probability quote and weakest links
+proxy map what-if <ID> [--limit N] [--scope SCOPE]                # simulate completing a node
+proxy map gradient <ID> [--top-k N] [--scope SCOPE]
+proxy map score-mutations <GOAL_ID> --mutations <JSON> [--goal-type T] [--scope SCOPE]
+proxy map snapshot                                                # the whole graph: nodes, edges, clouds, pagerank
+```
 
 ### Config & System
 
@@ -245,19 +281,65 @@ proxy config gc get / update '{...}'
 proxy system health
 proxy system snapshot create / list / restore <PATH> / merge <PATH> [--include-party]
 proxy system orchard status / start / stop
-proxy system navigate widget <home|timeline|roster|actions|command|lifeMap> [--tab T] [--node-id ID]
+proxy system navigate widget <home|timeline|roster|actions|command|lifeMap|omni> \
+  [--tab parties|agents|tools|skills|prompts|harnesses] \
+  [--node-id ID] [--node-kind KIND] [--node-name NAME] \
+  [--section network|connection|security]
 proxy system navigate party [--session-id ID]
 proxy system navigate attic [--section general|keys|integrations|accounts|party|orchard|proxyIng|harness]
 proxy system update check / status / install     # Sparkle updates
 proxy screenshot [--output path.png]
 ```
 
-### Images, proxy.ing, feedback
+### Images and video
+
+Both run on provider API keys stored with `proxy provider key set <PROVIDER> <KEY>`; `proxy image catalog` and `proxy video catalog` list the providers, their models and defaults, and which have a key.
 
 ```bash
-proxy image generate "<prompt>" [--provider openai] [--model gpt-image-2] [--size 1024x1024] [-n N] [-o PATH]
+proxy image catalog
+proxy image generate "<prompt>" [--provider openai|google|fireworks|fal] [--model ID] [--size S] \
+  [--quality auto|low|medium|high|xhigh|max] [--background transparent|opaque|auto] \
+  [--output-format png|jpeg|webp] [-n N] [-o PATH] [--input '{"seed":7}']
+proxy image edit "<prompt>" --image PATH [--provider ID] [--model ID] [--size S] \
+  [--output-format png|jpeg|webp] [-n N] [-o PATH] [--input JSON]
+
+proxy video catalog
+proxy video generate "<prompt>" [--provider ID] [--model ID] [--image PATH|URL] [--last-frame PATH|URL] \
+  [--duration SECS] [--resolution R] [--aspect W:H] [-o PATH] [--input JSON] [--no-wait] [--timeout SECS]
+proxy video status <JOB_ID> [--wait] [--timeout SECS]
+proxy video list [--limit N]                     # newest first, default 50
+proxy video cancel <JOB_ID>
+```
+
+- **Leave a flag off to get the configured default.** `--provider`, `--model`, `--size`, `--duration`, `--resolution` and `--aspect` are sent only when given. Otherwise Proxy uses the `image.provider` / `image.model` / `video.provider` / `video.model` settings (`proxy config set video.provider fal`), then the provider's default model. Images default to `openai`; video defaults to the provider and model the registry flags (today Seedance 2.0 on fal).
+- **Name the provider when a flag depends on it.** Older CLIs always sent `--provider openai`; this one does not. `--model`, `--size`, `--quality` and `--background` without `--provider` go to whatever `image.provider` names, so a model id can reach a provider that does not know it, and `--quality` / `--background` (OpenAI only) and `--size` (ignored by Google and Fireworks) are dropped without an error. When the result depends on one of them, pass `--provider` too, e.g. `--provider openai --size 1536x1024 --quality high`.
+- **Model ids are the provider's own.** OpenAI images: `gpt-image-2.5-sunburst` (quality), `gpt-image-2.5-flare` (fast), `gpt-image-2`; `--quality xhigh|max` is GPT Image 2.5 only. fal images: an endpoint id such as `fal-ai/qwen-image-2.1`. Video: the id `proxy video catalog` lists for the provider, a fal endpoint id such as `bytedance/seedance-2.0/text-to-video` or a Runway model id such as `gen4.5`; the catalog comes from the registry and carries each model's price per second, durations, resolutions and aspect ratios.
+- **`--size`** is `WIDTHxHEIGHT` or `auto` for OpenAI (edges a multiple of 16, at most 3840); for fal a preset such as `square_hd`, or `W:H` on fal models that take an aspect ratio. Google and Fireworks ignore it.
+- **`--input`** merges provider-native fields last into the provider request, as a JSON object. Use it for anything without a flag.
+- **`-o`** is a file or a directory, resolved against your shell's working directory. Without it files land in `<data dir>/images/` or `<data dir>/videos/`. With `-f human` stdout is one written path per line. The image JSON is `{provider, model, paths}` plus `size` only when you passed `--size` (older builds always echoed `1024x1024`), so do not rely on the `size` key.
+- **`--image` (`image edit`, `video generate`) / `--last-frame`** take a local PNG, JPEG or WEBP of at most 20 MB; for video also an `http(s)://` URL. The CLI reads a local file and Proxy uploads it to the provider; fal uploads are publicly readable by URL. `--last-frame` needs `--image` and a model that takes first and last frames.
+- **Video is a job.** `generate` prints `video job <JOB_ID> submitted (...)` on stderr as soon as the provider accepts it (the job is billed from there, per second of output), then waits. Stdout gets only the final job object, or the paths with `-f human`. `--no-wait` returns the queued job at once. After `--timeout` (default 1800s) the CLI exits 124 with the last job on stdout and the job keeps running: resume with `proxy video status <JOB_ID> --wait`. Ctrl-C only stops waiting; `proxy video cancel <JOB_ID>` cancels at the provider, and a job that already started may still be billed.
+- **Exit codes:** 0 done; 1 the job failed or was cancelled, or the CLI lost track of it (see below); 2 Proxy refused the request before any job existed (no stored key, a flag the model does not take, the provider rejected the submit, an unknown job id on `status` / `cancel`), so from `video generate` exit 2 always means nothing was created; 124 `--timeout` ran out.
+- **Exit 1 does not always mean the job is dead: read stderr before you resubmit.** `video job <id> failed: ...` and `was cancelled` are final. `lost track of video job <id> after 20 failed polls in a row ... the job keeps running` means Proxy kept failing or refusing the status read (an app restart, a busy database) while the billed job carried on: resume with `proxy video status <id> --wait`. `... the video job may have been submitted anyway` means the submit request died in transit (timeout, dropped connection) and the job id never came back: run `proxy video list` and look for it before retrying, or you pay twice.
+
+### Pages (proxy.ing)
+
+```bash
+proxy page publish <PATH> --slug <SLUG> --title <TEXT> [--description TEXT] [--og-image IMAGE] \
+  [--username U] [--visibility draft|link|public] [--no-warm] [--json]
+proxy page list [--json]
+proxy page remove <SLUG>                         # removes it from every paired Mac
+```
+
+`<PATH>` is one `.html` file or a directory with `index.html`; the page is served at `https://<username>.proxy.ing/p/<slug>/`. The `proxy-pages` skill covers the folder interface and link previews.
+
+### proxy.ing pairing and feedback
+
+```bash
 proxy ing pair [--username U] [--no-wait]        # pair this Mac with its proxy.ing address
 proxy ing status
+proxy ing always-on [MACHINE | --none]           # print which Mac is always on, or pick it; a habit or party whose device is always-on runs there
+proxy ing tunnel refresh [--username U]          # re-fetch this Mac's tunnel and restart cloudflared
 proxy feedback submit --user-report "User's exact words" \
   --summary "Short title" --details "Observed and expected behavior" \
   [--category bug|usability|feature|performance|other] \
@@ -279,8 +361,8 @@ proxy claude "Summarize the open Moves" [--timeout SECS] [--json]
 
 ## Tips
 
-- **Always check `proxy system health` first** if commands fail — Proxy may not be running.
-- **`proxy party run --agents` is the fast path** — it seats, posts and prints the transcript in one call.
-- **`send` triggers a full agent round** — all participants respond. This is async; poll `messages` to see responses.
-- **JSON payloads must be valid JSON objects** — use single quotes around the JSON to avoid shell escaping issues.
-- **Port differs in worktrees** — run `proxy work env`, or `source .worktree-env`, and use its `PROXY_PORT`. A `wt.sh` worktree gets a hashed port; only `proxy work site` worksites use `51711 + slot`.
+- **Always check `proxy system health` first** if commands fail: Proxy may not be running.
+- **`proxy party run --agents` is the fast path**: it seats, posts and prints the transcript in one call.
+- **`send` triggers a full agent round**: all participants respond. This is async; poll `messages` to see responses.
+- **JSON payloads must be valid JSON objects**: use single quotes around the JSON to avoid shell escaping issues.
+- **Port differs in worktrees**: run `proxy work env`, or `source .worktree-env`, and use its `PROXY_PORT`. A `wt.sh` worktree gets a hashed port; only `proxy work site` worksites use `51711 + slot`.

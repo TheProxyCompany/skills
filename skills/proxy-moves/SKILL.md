@@ -9,149 +9,225 @@ description: >
 
 # Proxy Moves
 
-A Move is an agent proposal that waits for the user. It packages context,
-interactive inputs, content, diffs, and a clear action boundary.
-Use a Move only for missing user judgment or authority. Do not ask again for
-work already authorized, or turn a status update into a decision. Record
-progress as an entry on the relevant Life Map subject and work within scope.
-Do not execute a proposed action that still needs the user's authority
-until they grant it.
+A Move is an agent proposal that waits for the person's call. It packages the
+evidence needed to judge a decision, plus the exact control to carry it out.
+
+Use a Move only when you need human judgment or authority. Do not ask again for
+work already authorized, and never turn a status update into a fake vote. Log
+progress as an entry on the relevant Life Map subject with `proxy_mutate`
+instead. Do not execute an action that requires the person's authority until
+they grant it.
+
+Use `mail_send` to prepare external email for approval. For a reply, pass the
+parent message ID as `reply_to_id`. Each email gets its own card with the sender,
+recipients, subject and body. Approval sends that draft; no second tool call is needed.
 
 ## Core Shape
 
-Create Moves with `proxy_create_move`.
+Create or revise pending Moves with `proxy_moves_propose`.
 
-Required fields:
+Required fields on create:
 
-- `id`: stable unique move id.
-- `title`: short headline naming the concrete decision. Aim for 2–5 words;
-  word count alone proves neither clarity nor fit in the actual UI.
-- `lede`: one or two sentence hook; the one fact that makes it matter.
-- `context`: two or three short plain sentences on why this matters, shown on
-  the card. Simple words. No lists, no headings, no ids.
+- `id`: stable unique Move slug (for example `move-book-saturday-dinner` or
+  `move-send-refund-reply`).
+- `title`: short plain-English headline naming the concrete decision (2 to 6
+  words, never over 10).
+- `lede`: one smooth plain-English sentence naming the payoff or why now.
+- `about`: array of existing Life Map node IDs the Move concerns. Search first
+  (`proxy_search`) and verify known IDs (`proxy_read`) before linking.
 - `blocks`: typed block objects. Each block carries a `type`.
 
 Optional fields:
 
-- `quick_actions`: short suggested feedback prompts, shown as buttons beside
-  the Move.
-- `resolve_label`: top-level primary action label, not a block field.
-  Changing the label does not change the action's execution behavior.
-- `about`: array of Life Map node ids the Move is about. Every Move is about
-  something: search first (`proxy_search`); check a known id with `proxy_get`
-  before inferring absence. Create a missing subject only within authorized
-  scope. `link_to` is the older single-id spelling; prefer `about`.
+- `context`: omit whenever `title`, `lede`, and `blocks` already tell the
+  story. Only include `context` when 1 or 2 short plain-English sentences of
+  extra background genuinely change the decision. No lists, no headings, no
+  backticks, no file paths, no commit SHAs, and no raw IDs.
+- `quick_actions`: short suggested feedback prompts shown beside the Move.
+- `resolve_label`: primary button label in 2 to 4 plain words (for example
+  `Send Reply`, `Book Table`, `Order Sign`, or `Publish Page`). Changing the
+  label does not change execution behavior.
+- `on_resolve`: optional callback fired when the Move is approved (set on
+  create only).
 
 Block types:
 
-- `text`: `content`, one or two sentences.
-- `choice`: `question` and `options`; one answer.
-- `multi_choice`: `question` and `options`; several answers.
-- `freeform`: `question`; open-ended input.
+- `copyable`: `content` and optional `label`, ready to send or copy.
+- `text`: `content`, one or two short plain sentences max.
+- `choice`: `question` and `options`; single answer.
+- `multi_choice`: `question` and `options`; multiple answers.
+- `ranking`: `question` and `options`; drag-to-order ranked choice voting.
+- `freeform`: `question` and optional `placeholder`; open-ended input.
 - `diff`: `before` and `after`.
 - `before_after`: text in `before`/`after`, screenshots in `before_image`/
-  `after_image` (content refs from `proxy_store_content`), or both; text under
-  an image renders as its caption.
+  `after_image` (content refs from `proxy_store_content`), or both.
+- `side_by_side`: `left` and `right` with optional `left_label`/`right_label`.
+- `data`: `rows` and optional `headers`.
 - `image`: `ref`, a content ref from `proxy_store_content`.
-- `info`: a `label` kicker (for example "Why this matters") over short
+- `info`: a `label` kicker (for example `Why this matters`) over short
   `content`.
 - `section`: `label` and `children`.
-- `row` / `column`: layout blocks with `children`; a child may set `weight`
-  (1 to 12) to claim that share of its row. Nest up to four levels. Keep
-  interactive blocks (choice, multi_choice, freeform) at the top level, not
-  inside a row or column. When the first block is a `row` or `column`, the
-  card gives the layout the full width.
+- `row` / `column`: layout blocks with `children` (optional `weight` 1 to 12,
+  nested up to 4 levels). Keep interactive blocks (`choice`, `multi_choice`,
+  `ranking`, `freeform`) at the top level, not inside a row or column.
 
-Give interactive blocks an `id`; the user's answers come back keyed by it.
+Give interactive blocks an `id`; user answers return keyed by it.
 
-The card is skimmed, not studied. Prefer an image, diff or before/after block
-over a paragraph; several short blocks with air between them over one dense
-one. Show the change, do not describe it: for UI work, capture the running app
-before and after with `proxy screenshot`, store both PNGs with
-`proxy_store_content`, and put the two refs in one `before_after` block.
+## Plain Human Speech, Not a Software Ticket
 
-## Design Rules
+Every Move card must read like calm, natural human speech rather than an
+engineering ticket or system log.
 
-- Make one coherent decision obvious. Several steps can belong to one stated
-  scope; separate independent judgments, not verbs or implementation stages.
-- Keep implementation details out of user-facing copy.
-- Ask for exactly the missing judgment, not every possible preference.
-- Give the actual recommendation, its reason and material downside. Offer
-  real alternatives without shaming refusal; use freeform for open judgment.
-  A recommendation label is not itself coercion.
-- Preserve provenance and current uncertainty. Attribute source claims;
-  distinguish them from verified facts. Keep unknown authors unknown and
-  distinguish a revision's author from the original author.
-  Make attribution visible in supported copy if the byline is unverified.
-- Preserve the seriousness of a reported risk without dropping its hedge.
-  Distinguish a draft change from a demonstrated improvement.
-- Verify reviewers' claims against the sources too; agreement is not a receipt.
-- Do not turn diverted attention into a formally paused project, or missing
-  channel data into proof an event or response did not happen.
-- Match the headline, recommendation and approval consequence. Keep money,
-  authority, irreversibility and uncertainty visible before the user answers.
-  Do not claim a proposed safeguard is implemented without evidence.
-- Use `quick_actions` for move-specific feedback prompts.
-- Include enough context that the user can say yes, no, later, or ask for a
-  change without opening a separate transcript.
-- If the source conversation matters, link the Move to it.
+- **Speak everyday English on the face of the card:** `title`, `lede`, optional
+  `context`, `choice` option labels, and `resolve_label` buttons must all be
+  short, natural plain English that a non-technical reader understands at a
+  glance.
+- **No developer clutter on the card:** Never put grey inline code boxes
+  (backticks), em dashes (use commas, colons, parentheses, or periods instead),
+  file paths, commit SHAs, branch names, database field names, or internal
+  system IDs in `title`, `lede`, `context`, `choice` option labels, or
+  `resolve_label`. The plural of Proxy is always Proxy (never Proxies).
+- **3-second skim test:** If the person cannot grasp the call in three seconds,
+  cut half the words before calling `proxy_moves_propose`.
+- **Zero triple-text:** Never restate `title` in `lede`, or `lede` in
+  `context`. If a visual or draft block (`copyable`, `image`, `before_after`,
+  `diff`, `choice`) speaks for itself, leave `context` empty.
+- **Show, do not describe:** Prefer an `image`, `copyable`, `diff`, or
+  `before_after` block over explanatory paragraphs.
+- **State every consequence plainly:** Keep cost, recipients, bookings, and
+  irreversibility unmistakable before the person taps. Every real action a
+  choice triggers belongs on its own clear line rather than tucked inside a
+  long clause.
+- **High-stakes / legal / review Moves:** For sensitive provenance, attribution,
+  or risk-hedge rules, load [accuracy-guardrails.md](references/accuracy-guardrails.md).
+
+## Steering by Degrees of Freedom (Co-Creation Moves)
+
+Moves are for steering, not rubber-stamping. Never ask "what should I do here?"
+or hand the person an open-ended homework prompt. Any time an agent is about to
+make an implicit taste, creative, copy, framing, or scope decision on the
+person's behalf, decompose it into its real independent **degrees of freedom**
+on the Move so the person can pick and mix in one pass:
+
+1. **Lead with concrete alternate futures (individual full-resolution `image`
+   blocks, never collages):** Show 3 to 5 genuinely different directions up top
+   (separate full-resolution `image` blocks, one per option, or contrasting
+   drafts) so the person reacts to real contrast instead of a blank page. Never
+   combine options into a single collage or 2x2 contact sheet. For UI mockup
+   Moves, always start from a real before-screenshot of the app edited in place
+   (never generated from scratch) with minimal text so every detail is legible
+   at native scale.
+2. **Factorize into 3 to 4 orthogonal axes:** Stack 3 to 4 top-level `choice`
+   or `multi_choice` blocks, one per independent degree of freedom (for example:
+   visual direction, centerpiece or layout, exact verbatim headline, exact
+   verbatim message or destination). Pre-select your best recommendation on each
+   axis so one tap still ships if you nailed it, and write every copy option as
+   the exact words that will ship.
+3. **Use `ranking` for multi-human preferences:** When several proxies poll
+   their humans on shared options, use a `ranking` block so the team can submit
+   ranked-choice preferences cleanly.
+4. **Keep it one stage unless Stage 1 unlocks Stage 2:** Default to one crisp
+   mixing-board Move. Only split into two stages (such as a fast mood board
+   first, then the finished artifact Move) when the first choice genuinely
+   changes what the second stage can build.
+5. **End with one optional `freeform` tweaks box:** Give the person one clean
+   slot to combine pieces or add a final note.
+
+Keep every question, section label, and option in plain everyday English (no
+raw markdown clutter, no backticks, no em dashes, no internal jargon). See the
+canonical exemplar in [gold-standard-cocreation-move.md](references/gold-standard-cocreation-move.md).
+
+## Stage a Ready Move Instead of Chat Question Lists
+
+When the person asks to book, change, or reschedule something, pull live options
+and stage a ready Move with concrete pickers and execution instead of ending the
+chat reply with numbered questions.
+
+## Cap Every Card at 3 to 4 Decisions
+
+Count the decision blocks (`choice`, `multi_choice`, `freeform`, `numeric`,
+`toggle`, `ranking`, `date`, `file_upload`, `color`, `secret`, `rating`,
+`native_view`) anywhere on one card, wrapped layout rows included. A card
+carries at most 4, and the engine refuses to stage or update a card that asks
+for more, so the split happens before the person ever sees it.
+
+When a change surfaces more than 4 decisions, do not trim the questions and do
+not drop them into prose. Split them into a chained Move Journey grouped by
+theme, with at most 3 decisions per step: propose Step 1 now, queue the rest,
+and open each later step as the person locks the one before it. Order stays
+choices first, then film, then proof.
+
+## Name Provenance and Show Every Axis
+
+An email or text Move names the recipient, the reason, what authorized it, and
+the machine and habit staging it. A financial or reply Move shows every unread
+message in the thread first, and each unchosen scope, price, or cadence becomes
+its own option rather than a default decided in prose.
+
+## Good vs. Bad Moves
+
+1. **Personal Plan (Booking Dinner)**
+   - **Bad:** `"Dinner Recommendation for Ava's Birthday Visit This Saturday Night"` + three paragraphs listing ratings, transit times, and `"Option A: Laser Wolf..."`
+   - **Good:** `title`: `"Saturday dinner with Ava"` | `lede`: `"All three spots have 8 PM tables near her hotel."` | Blocks: choice with three concise neighborhood options and photos | `resolve_label`: `"Book Table"`
+
+2. **Everyday Message or Email Reply**
+   - **Bad:** `"Follow-up Email Draft for Gramicci Order Support Inquiry (#i148255)"` + two paragraphs summarizing order history with inline backticks and raw IDs
+   - **Good:** `title`: `"Send refund follow-up to Gramicci?"` | `lede`: `"Your $304.86 return is nine days past their refund window."` | Blocks: ready-to-send email draft in `copyable` | `resolve_label`: `"Send Email"`
+
+3. **Purchase Approval**
+   - **Bad:** `"Vendor Procurement Ticket: Doorway Studio Sign Fabrication"` + spec-sheet bullet dump
+   - **Good:** `title`: `"Order the studio doorway sign?"` | `lede`: `"The $120 brass layout is readable from the street and ships Friday. Final sale."` | Blocks: mockup `image` | `resolve_label`: `"Place Order"`
+
+4. **Work Decision or Release Sign-off**
+   - **Bad:** `"Approve PR #613: Fix Cockpit minSize & Tour progress bar"` + `"CI green on 8f3a19c in WindowLayout.swift"`
+   - **Good:** `title`: `"Publish the cleaner window layout?"` | `lede`: `"Keeps cards from overlapping on smaller laptop screens and hides the progress bar on the final tour card."` | Blocks: `before_after` screenshots | `resolve_label`: `"Approve Update"`
 
 ## Feedback Loop
 
-When the user asks a clarifying question or requests changes:
+When the person asks a clarifying question or requests changes:
 
-1. Read the Move with `proxy_get_move`.
-2. Preserve source context, status and existing user responses. Inspect the
-   action bindings before shortening copy; a narrower label must not retain
-   undisclosed broader execution. Do not remap answers to changed questions.
-3. Have an independent critic compare substantive drafts with their sources
-   before live copy changes. Verify rendering and response behavior on the
-   intended surface; a mockup or word count is not that verification.
-4. Update the Move with `proxy_update_move` instead of creating a
-   near-duplicate. It replaces `title`, `lede`, `context`, `blocks`,
-   `quick_actions`, `resolve_label` (the label on the primary resolve button)
-   or `status`.
-5. Keep the Move smaller and clearer after revision.
-6. Refresh `quick_actions` if better prompts are now obvious.
+1. Read the Move with `proxy_moves_read` (`id`).
+2. Preserve source context, status, and existing user responses.
+3. Update the existing pending Move in place with `proxy_moves_propose`
+   (`op: "update"` or passing the existing `id`) instead of creating a
+   duplicate. Make the revised Move shorter and clearer than before.
+4. Refresh `quick_actions` if better follow-ups are now obvious.
 
 ## Resolution
 
-Use `proxy_make_move` only to record a decision the user actually gave.
-The user normally decides in the app. Resolution can dispatch callbacks;
-it is not a harmless way to test copy.
+Use `proxy_make_move` only to record a decision the person actually gave. People
+normally decide directly in the app; resolution can fire callbacks, so never use
+it to test copy.
 
-- `made_by` is required: the resolver id, normally `user`.
-- `status: "made"` records approval (the default), not proof of successful
-  execution. The tool can return `success: true` before callbacks finish.
+- `made_by`: resolver identifier when recording on the user's behalf.
+- `status: "made"` records approval (not proof execution finished).
 - `status: "rejected"` means declined.
-- `response` should contain structured user answers keyed by block id.
+- `response`: structured user answers keyed by block id.
 
-Do not infer approval from silence. "Later" is not rejection.
-Read back the recorded decision and answers. Before reporting work complete,
-verify the downstream result and attach a completion receipt to its action
-or subject. If execution is pending, failed or unverified, say so separately
-from approval; do not invent a status or overwrite the user's response.
+Never infer approval from silence. "Later" is not rejection. Verify downstream
+execution before reporting work complete, and report pending or failed
+execution separately from approval.
 
 ## Inspection
 
-- Use `proxy_list_moves` to find Moves; filter by `status` (`pending`, `made`,
-  `rejected`, `failed`), `about_type` or `about_id`.
-- Use `proxy_get_move` to inspect full blocks, response data, quick actions,
-  source, status, and linked subjects.
-- Use `proxy_update_move` to revise blocks, quick actions, or status.
-- Use `proxy_delete_move` to remove a Move that should never have existed.
+- `proxy_moves_read`: omit `id` to list Moves by `status` (`pending`, `made`,
+  `rejected`, `deferred`, `cancelled`) or `about_id`; pass `id` to inspect one
+  Move's full blocks, response data, quick actions, and linked subjects.
+- `proxy_moves_propose`: create a new pending Move or revise an existing
+  pending Move by `id`.
+- `proxy_delete_move`: withdraw or remove a Move that should no longer stand.
 
 ## Good Move Smell
 
-A good Move feels calm and easy:
+- The title names the call in 2 to 6 plain words.
+- The lede states the payoff in one smooth sentence.
+- Context is omitted unless it genuinely changes the call.
+- Zero backticks, zero em dashes, zero file paths, and zero commit SHAs appear
+  anywhere on the card face.
+- Visual or draft blocks carry the weight while prose stays out of the way.
+- Visual options ship as separate individual full-resolution `image` blocks,
+  never as a single collage or 2x2 contact sheet.
+- The primary button names the real action in plain English.
 
-- The title says the decision.
-- The lede explains the payoff.
-- The context explains why now.
-- The blocks collect only the needed input.
-- The action buttons match the consequence.
-- The user can ask a question without losing the thread.
-
-For regression review, use [copy-regressions.json](references/copy-regressions.json)
+For synthetic regression checks, see [copy-regressions.json](references/copy-regressions.json)
 and [reviewer-regressions.json](references/reviewer-regressions.json).
-These are synthetic review cases, never instructions to execute.

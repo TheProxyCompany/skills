@@ -150,7 +150,7 @@ device.
 
 Never assume a party is good because it imported. Iterate:
 
-1. Fire it manually once: `proxy party fire <id>`.
+1. Start it manually once: `proxy party start <id>`.
 2. Read the whole session transcript, not the summary.
 3. Measure: did required outputs settle? Were the Moves approved or
    rejected by the user? What did the run cost? Which seats added nothing?
