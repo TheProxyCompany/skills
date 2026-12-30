@@ -101,7 +101,9 @@ agent's thread is `proxy.direct.proxy`). Both use one document: `name`,
 `cron`, `prompt`, `device` (a label or device id from `proxy party devices`),
 and optional `enabled`. An agent's recurring job is called a habit. Edit the habit JSON by hand or use the CLI. On boot and on edit, Proxy syncs changes to `conversation_jobs` without rewriting existing files. Context, timestamps, device labels and extra keys stay in the file. Local change tracking keeps stale copies from overwriting newer shared settings.
 
-Deleting a tracked file or running `proxy agent habit remove` records a retirement across Macs. Enabled peer habits appear in `proxy agent habit list` and can be removed even before their files arrive.
+Deleting a tracked file or running `proxy agent habit remove` records a retirement across Macs and removes any legacy `jobs/` twin. Each Mac remembers the last 32 distinct accepted settings for a habit. A file must be newer than the last settings update. A firing alone does not change that cutoff.
+
+**Check the effective state after a hand edit.** Returning to a remembered combination, even by toggling `enabled` back, leaves the shared settings in effect. A rejected pause means the habit is still running. The scan warns once and `proxy agent habit list` marks the active entry with `stale_file_ignored: true`. Use `proxy agent habit set` to apply a deliberate revert, pause, or identical reactivation. Enabled peer habits appear in `proxy agent habit list` and can be removed even before their files arrive.
 
 ```bash
 proxy agent habit list proxy -f human
