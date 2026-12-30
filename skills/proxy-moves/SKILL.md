@@ -9,8 +9,13 @@ description: >
 
 # Proxy Moves
 
+Before drafting, use `proxy_moves_read` to inspect related approved and rejected Moves. Read their feedback and the prior conversation. Honor earlier choices and corrections. If a decision needs another look, say what changed.
+
 A Move is an agent proposal that waits for the person's call. It packages the
 evidence needed to judge a decision, plus the exact control to carry it out.
+
+- A Move is a decision or a permission, not a hand-off of legwork. When the person must act themselves, put the exact destination one tap away as a link, put the artifact to paste in one copyable block, and label the button with what the tap actually does. Never name a domain or describe a menu path. If the agent can do the step, do it instead of handing over legwork.
+- An approval Move states plainly whether tapping runs the action now or only records the person's sign-off. If the button promises an action, wire the action to run when the Move is approved. If the card only records a decision, say so on the card.
 
 Use a Move only when you need human judgment or authority. Do not ask again for
 work already authorized, and never turn a status update into a fake vote. Log

@@ -10,6 +10,8 @@ description: >
 
 # Life Map
 
+Before listing a to-do, use `proxy_read` to check the current phase and description. Include only work both still describe as open. If they disagree, resolve the mismatch first. Replace internal labels and abbreviations with the concrete next action.
+
 The Life Map is Proxy's personal knowledge graph. It represents a person's
 world: work, health, relationships, projects, goals, decisions, resources, and
 the connections between them.
