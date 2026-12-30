@@ -35,6 +35,7 @@ Required fields on create:
 - `lede`: one smooth plain-English sentence naming the payoff or why now.
 - `about`: array of existing Life Map node IDs the Move concerns. Search first
   (`proxy_search`) and verify known IDs (`proxy_read`) before linking.
+  Pass each subject once in the Move subject list. A repeated subject can show up twice on the card.
 - `blocks`: typed block objects. Each block carries a `type`.
 
 Optional fields:
@@ -53,6 +54,8 @@ Optional fields:
 Block types:
 
 - `copyable`: `content` and optional `label`, ready to send or copy.
+- `url`: `href`, a short `label`, and an optional one-line `description`.
+  A Move card that names a destination, such as a website, portal, or form, carries its own url block with the exact link. Never leave the link only inside copyable text or a domain name in prose.
 - `text`: `content`, one or two short plain sentences max.
 - `choice`: `question` and `options`; single answer.
 - `multi_choice`: `question` and `options`; multiple answers.
@@ -98,6 +101,7 @@ engineering ticket or system log.
   irreversibility unmistakable before the person taps. Every real action a
   choice triggers belongs on its own clear line rather than tucked inside a
   long clause.
+  A destructive Move names the exact files, paths, or items it will remove above the button, never a paraphrase.
 - **High-stakes / legal / review Moves:** For sensitive provenance, attribution,
   or risk-hedge rules, load [accuracy-guardrails.md](references/accuracy-guardrails.md).
 
