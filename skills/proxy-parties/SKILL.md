@@ -92,16 +92,16 @@ the row to follow. Run them on the Proxy host. They refuse registry-managed
 (`cdn`) folders and mesh replicas, and they need a `schedule:` block with a
 `cron:`.
 
-`last_fired_at` is `null` until the definition fires once.
+> For scheduled parties, `last_fired_at` records the latest scheduled slot consumed, even if the run was late, skipped as stale, or failed to start. Only an on-time scheduled start advances `last_scheduled_fire_at`. Manual starts leave both clocks untouched. Without `cron:`, `last_fired_at` records the latest manual start.
 
 Recurring jobs live in the folder of the party or the agent that runs them:
 `parties/<id>/jobs/<job-id>.json` for a standing party,
 `agents/<agent-id>/habits/<habit-id>.json` for an agent's direct thread (the proxy
 agent's thread is `proxy.direct.proxy`). Both use one document: `name`,
 `cron`, `prompt`, `device` (a label or device id from `proxy party devices`),
-and optional `enabled`. An agent's recurring job is called a habit. Proxy imports habit files on boot and on edit, and
-the target device fires the job. A deleted file disables its job. The CLI
-writes and removes the files:
+and optional `enabled`. An agent's recurring job is called a habit. Edit the habit JSON by hand or use the CLI. On boot and on edit, Proxy syncs changes to `conversation_jobs` without rewriting existing files. Context, timestamps, device labels and extra keys stay in the file. Local change tracking keeps stale copies from overwriting newer shared settings.
+
+Deleting a tracked file or running `proxy agent habit remove` records a retirement across Macs. Enabled peer habits appear in `proxy agent habit list` and can be removed even before their files arrive.
 
 ```bash
 proxy agent habit list proxy -f human
