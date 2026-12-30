@@ -109,14 +109,12 @@ make an implicit taste, creative, copy, framing, or scope decision on the
 person's behalf, decompose it into its real independent **degrees of freedom**
 on the Move so the person can pick and mix in one pass:
 
-1. **Lead with concrete alternate futures (individual full-resolution `image`
-   blocks, never collages):** Show 3 to 5 genuinely different directions up top
-   (separate full-resolution `image` blocks, one per option, or contrasting
-   drafts) so the person reacts to real contrast instead of a blank page. Never
-   combine options into a single collage or 2x2 contact sheet. For UI mockup
-   Moves, always start from a real before-screenshot of the app edited in place
-   (never generated from scratch) with minimal text so every detail is legible
-   at native scale.
+1. **Lead with concrete alternate futures.** Show 3 to 5 distinct directions by default. Never truncate supplied or explicitly requested sets. Use separate full-resolution image blocks or contrasting drafts, never collages.
+
+   **Functional UI variations: screenshot and source matched.** Start with the real current screenshots, including scrolled states, and inspect the matching implementation, theme tokens and available interactive originals. Separate rejected examples from the design reference. Record what stays fixed: chrome, palette, typography, density, artwork, real labels, control behavior and explanatory graphics. Vary the task flow, hierarchy or interaction, not the product identity. A generic Apple-native restyle or a copied header over a stock form fails this brief. If a source is missing, state the gap rather than inventing it.
+
+   Reuse every supplied original, even when there are six or more. Otherwise build distinct working local prototypes from the source, not generated stills. For Agent Settings this means testing device selection, reachability, effort, temperature and Top P, including the corresponding illustrations and distributions. Keep private inputs offline. Provide a private click-through and a separate full-resolution still per layout, never a collage. In Firefox exercise a real control in each variant, verify the resulting visible change, and compare every complete frame to the source before delivery. Document any simulated behavior or unverified link. Preserve prior responses and history during in-place revisions.
+
 2. **Factorize into 3 to 4 orthogonal axes:** Stack 3 to 4 top-level `choice`
    or `multi_choice` blocks, one per independent degree of freedom (for example:
    visual direction, centerpiece or layout, exact verbatim headline, exact
