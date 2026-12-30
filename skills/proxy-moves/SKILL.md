@@ -36,7 +36,7 @@ Required fields on create:
 - `about`: array of existing Life Map node IDs the Move concerns. Search first
   (`proxy_search`) and verify known IDs (`proxy_read`) before linking.
 - `blocks`: typed block objects. Each block carries a `type`.
-- `context`: Name the authoring agent and model in plain language. Add background only if it changes the decision.
+- `context`: Always start Move context with one short line naming the authoring agent and the model it used. Add background only if it changes the decision. Use the format “Author: [agent] using [model]” with the actual names.
 
 Optional fields:
 
@@ -79,7 +79,7 @@ Give interactive blocks an `id`; user answers return keyed by it.
 Every Move card must read like calm, natural human speech rather than an
 engineering ticket or system log.
 
-- **Speak everyday English on the face of the card:** `title`, `lede`, optional
+- **Speak everyday English on the face of the card:** `title`, `lede`,
   `context`, `choice` option labels, and `resolve_label` buttons must all be
   short, natural plain English that a non-technical reader understands at a
   glance.
@@ -92,7 +92,7 @@ engineering ticket or system log.
   cut half the words before calling `proxy_moves_propose`.
 - **Zero triple-text:** Never restate `title` in `lede`, or `lede` in
   `context`. If a visual or draft block (`copyable`, `image`, `before_after`,
-  `diff`, `choice`) speaks for itself, keep only the author and model in `context`.
+  `diff`, `choice`) speaks for itself, omit redundant background, never the author line.
 - **Show, do not describe:** Prefer an `image`, `copyable`, `diff`, or
   `before_after` block over explanatory paragraphs.
 - **State every consequence plainly:** Keep cost, recipients, bookings, and
@@ -223,7 +223,7 @@ execution separately from approval.
 
 - The title names the call in 2 to 6 plain words.
 - The lede states the payoff in one smooth sentence.
-- Context is omitted unless it genuinely changes the call.
+- The author line appears once in `context`. Omit redundant background, not the author line.
 - Zero backticks, zero em dashes, zero file paths, and zero commit SHAs appear
   anywhere on the card face.
 - Visual or draft blocks carry the weight while prose stays out of the way.
