@@ -67,6 +67,36 @@ next request.
 which override the document's `<title>` and `<meta name="description">`.
 Without them the document's own are used; without those, the slug.
 
+### Fail-closed ingress and the OPSEC lint gate
+
+Public ingress fails closed. Every file in a folder (including `page.yaml`,
+`page.json`, non-HTML files, and folders with no `index.html`) answers 404
+when the folder has no recorded `page.json`, when `page.yaml` says
+`visibility: draft`, when the folder carries a `page.error.txt`, or when
+`page.yaml` cannot be parsed or is not a YAML mapping.
+
+- A refusal from a draft or unparseable folder carries `x-proxy-pages-state:
+  draft` and `Cache-Control: private, no-store`, so draft bytes never enter
+  the Cloudflare edge cache or its durable KV copy.
+- A valid non-draft folder whose `page.json` has not landed on that Mac yet
+  answers 404 with `x-proxy-pages-state: pending`, so the edge keeps the
+  durable copy from a sibling Mac that has it.
+- Changing `visibility: link` to `visibility: draft` takes effect on the next
+  origin request. Local owner previews (`http://127.0.0.1:51711/p/<slug>/`)
+  keep working.
+- Control files (`page.yaml`, `page.json`, `page.error.txt`, matched
+  case-insensitively) never serve over a page route. They answer 404, with
+  `x-proxy-pages-state: draft` on public ingress.
+- `proxy page publish`, folder sync, and public ingress all run the OPSEC
+  scanner over `public` and `link` bundles. It refuses private RFC 1918 and
+  Tailscale CGNAT/IPv6 addresses, `.ts.net` hostnames, contextual AWS account
+  IDs, tax/routing/treasury identifiers, and caller-supplied rules, and names
+  the offending lines in plain English.
+- Private consumers add exact strings, path prefixes, host prefixes, and exact
+  hostnames with `proxy_node_server::pages::opsec::set_extra_denylist` (or an
+  operator sets `PROXY_OPSEC_DENYLIST`). The public `proxy-node-server` crate
+  ships no company-specific strings of its own.
+
 ## The whole job
 
 Publishing is the last step. A page people will share needs, in order:
