@@ -146,6 +146,14 @@ When a Party flow looks wrong:
 5. Preserve the exact visible title, message preview, attachment label, and
    error text.
 
+
+## Nesting Under Parent Direct Threads
+
+- When you start a Party or specialist swarm from a Direct conversation, pass
+  the parent Direct thread context so the child Party nests cleanly under that
+  Direct conversation rather than cluttering the top-level sidebar as an orphan
+  session.
+
 ## Related Skills
 
 - Use `proxy-moves` when Party work produces an approval proposal.
