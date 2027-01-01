@@ -276,7 +276,7 @@ proxy map snapshot                                                # the whole gr
 
 ```bash
 proxy config list
-proxy config get <KEY> / set <KEY> <VALUE>       # value parsed as JSON when valid
+proxy config get <KEY> / set <KEY> <VALUE>       # value parsed as JSON when valid (supports user.avatar_ref and entity.avatar.<id>; set null to clear)
 proxy config gc get / update '{...}'
 proxy system health
 proxy system snapshot create / list / restore <PATH> / merge <PATH> [--include-party]
