@@ -228,6 +228,8 @@ execution separately from approval.
 - Visual options ship as separate individual full-resolution `image` blocks,
   never as a single collage or 2x2 contact sheet.
 - The primary button names the real action in plain English.
+- Every step of a multi-step Move restates the feature and concrete user impact
+  in plain English so Step 2 makes full sense without remembering Step 1.
 
 For synthetic regression checks, see [copy-regressions.json](references/copy-regressions.json)
 and [reviewer-regressions.json](references/reviewer-regressions.json).

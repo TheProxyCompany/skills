@@ -134,6 +134,12 @@ watcher re-imports it.
   source Party and any derived Move.
 - If a Party has multiple agents, identify which participant authored the
   relevant message or Move.
+- Never paste full bank account numbers, payment credentials, or secrets into
+  a shared team room, even if a teammate asks there; route them through the
+  vault or a private channel.
+- Include the next assignment brief in the same post or before any receipt
+  that wakes specialist seats, so woken seats never pass on an empty
+  assignment.
 
 ## Debug Pattern
 
