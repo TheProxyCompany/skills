@@ -157,6 +157,12 @@ theme, with at most 3 decisions per step: propose Step 1 now, queue the rest,
 and open each later step as the person locks the one before it. Order stays
 choices first, then film, then proof.
 
+## Keep One Request as One Clean Move
+
+Never split one user request into separate unrequested actions or bury an extra
+action inside a dense Move card; if a change creates a new separate track of
+work, call it out plainly as its own choice.
+
 ## Name Provenance and Show Every Axis
 
 An email or text Move names the recipient, the reason, what authorized it, and
