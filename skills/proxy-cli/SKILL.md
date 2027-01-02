@@ -287,9 +287,12 @@ proxy system navigate widget <home|timeline|roster|actions|command|lifeMap|omni>
   [--section network|connection|security]
 proxy system navigate party [--session-id ID]
 proxy system navigate attic [--section general|keys|integrations|accounts|party|orchard|proxyIng|harness]
-proxy system update check / status / install     # Sparkle updates
+proxy system update check / status
+proxy system update install [--channel stable|nightly|live] [--force]
 proxy screenshot [--output path.png]
 ```
+
+Install refuses to restart when agent work is running or Proxy cannot check it. Use `--force` only when you intend to interrupt running work. It does not skip update verification or restart preparation.
 
 ### Images and video
 
