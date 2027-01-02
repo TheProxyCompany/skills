@@ -2,7 +2,7 @@
 name: video-explainer
 description: >
   Turn any topic, article, codebase, architecture, or URL into a crisp animated
-  explainer video (60 to 75s target, 2-minute cap) in Motion (2D kinetic),
+  explainer video (45 to 75s target, 90s cap) in Motion (2D kinetic),
   Illustrated (editorial hand-drawn), or 3D (single-take Three.js cinema) style
   using Proxy CLI (proxy audio speech, proxy image, proxy video), HyperFrames,
   and ffmpeg with synced kinetic captions and anti-slidedeck QA. Use when asked
@@ -50,8 +50,8 @@ cp "$SKILL_DIR/assets/stage.css" "$SKILL_DIR/assets/stage.js" "$P/assets/"
 
 Write `$P/script.md` (your human-readable storyboard and spoken narration) and `$P/work/narration.txt` (exact spoken copy):
 
-- **Target 60 to 75 seconds (`140 to 180` spoken words across `5 to 8` scenes; `120s` / `260` words max).** Pace at ~2.4 spoken words per second. Cut tangents rather than speeding up speech.
-- **Match the audience (`general` default):** Use concrete mental models and plain cause-and-effect. Keep raw file paths, variable names, CLI flags, and unexplained acronyms out of speech and callouts unless the user asked for `technical` depth (or use physical everyday metaphors for `eli5`).
+- **Target 45 to 75 seconds (`110 to 175` spoken words across `4 to 6` scenes; `90s` / `210` words hard cap).** Pace at ~2.3 spoken words per second. Cut tangents rather than speeding up speech.
+- **Socratic Theory of Mind (`socratic-theory-of-mind`):** Model smart newly-technical teammates alongside veteran engineers: ground every technical concept in one concrete physical/causal sentence *before* naming the code identifier, drive transitions with Socratic questions (*"What breaks if we do the naive fix?"*), and ensure every diagram passes the 3-second muted purpose test (preferring `60fps` `Manim` progressive causal flows over Three.js geometric box slop).
 - **Hook in 3 seconds, trace one concrete example end-to-end, and close the loop:** Open on a specific question, tension, or number that reads clearly with sound muted; follow a single packet, star, request, or dollar through every step; and answer the opening question in the final scene.
 - **Write crisp spoken sentences:** Active verbs, short clauses, zero throat-clearing openers, and zero em dashes.
 
