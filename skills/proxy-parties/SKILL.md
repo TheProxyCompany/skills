@@ -134,6 +134,9 @@ watcher re-imports it.
   source Party and any derived Move.
 - If a Party has multiple agents, identify which participant authored the
   relevant message or Move.
+- When the person asks about a teammate's charge, account, or receipt and
+  shared mail holds only a bare alert, query that teammate's Proxy in the
+  shared team party on the first pass and state any missing receipt up front.
 
 ## Debug Pattern
 
