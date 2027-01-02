@@ -56,7 +56,7 @@ Block types:
 - `text`: `content`, one or two short plain sentences max.
 - `choice`: `question` and `options`; single answer.
 - `multi_choice`: `question` and `options`; multiple answers.
-- `ranking`: `question` and `items` (a string array; `options` is accepted as an alias and stored as `items`); drag-to-order ranked choice voting.
+- `ranking`: `question` and `items` (a string array); drag-to-order ranked choice voting.
 - `freeform`: `question` and optional `placeholder`; open-ended input.
 - `diff`: `before` and `after`.
 - `before_after`: text in `before`/`after`, screenshots in `before_image`/
