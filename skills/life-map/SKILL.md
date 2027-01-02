@@ -184,8 +184,9 @@ JSON.
   `set_edges`, and `remove_edges` (by `edge_id` or `(from_id, to_id,
   edge_type)`). The whole request is checked before anything is written, then
   the ops run in order under one lock, and each receipt is read back after its
-  write. There is no rollback: an op that fails at the graph stops the batch
-  and the error lists the ops that already committed.
+  write. The batch is atomic: `append_entries` fields are validated before the
+  lock is taken, and a failing op rolls back every earlier change in the batch
+  with no events or mesh ops emitted.
 - **`proxy_moves_propose` / `proxy_moves_read`:** Propose, revise, and paginate
   Moves (see the `proxy-moves` skill for full card authoring rules).
 - **Utility & media tools:** `proxy_notify` (`title`, `body`, optional `data`)
