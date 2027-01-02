@@ -48,7 +48,11 @@ Optional fields:
   `Send Reply`, `Book Table`, `Order Sign`, or `Publish Page`). Changing the
   label does not change execution behavior.
 - `on_resolve`: optional callback fired when the Move is approved (set on
-  create only).
+  create only). When a Move button runs a command, use the exact nested
+  callback format `{"mode":"immediate","callback":{"type":"shell","command":"..."}}`
+  and give the full path to each program (such as `/opt/homebrew/bin/gh` or an
+  explicit `PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin`), so it works
+  on the first tap.
 
 Block types:
 
@@ -228,7 +232,9 @@ execution separately from approval.
   `rejected`, `deferred`, `cancelled`) or `about_id`; pass `id` to inspect one
   Move's full blocks, response data, quick actions, and linked subjects.
 - `proxy_moves_propose`: create a new pending Move or revise an existing
-  pending Move by `id`.
+  pending Move by `id`. Right before proposing a new Move, list all pending
+  Moves with `proxy_moves_read(status="pending")` instead of checking one
+  guessed name, so agents working at the same time never stage duplicate cards.
 - `proxy_delete_move`: withdraw or remove a Move that should no longer stand.
 
 ## Good Move Smell
