@@ -73,6 +73,20 @@ Block types:
 
 Give interactive blocks an `id`; user answers return keyed by it.
 
+## Choice Options Are Always Editable
+
+Every `choice` and `multi_choice` block lets the person reword any option or
+add a custom option, on desktop and ProxyMobile, including when the Move has
+`on_resolve` or the block has `on_response`. Never assume the answer matches
+one of the listed options.
+
+The answer JSON carries the text the person chose under the block id. A
+reworded option also carries `<id>.edited_from` with the option it started
+from (for `multi_choice`, a map of original wording to edited wording), so a
+callback that needs the original option can read it there. Callbacks must
+read the answer as typed from the response JSON (or from `{value}` for a
+block callback) and handle custom wording.
+
 ## Plain Human Speech, Not a Software Ticket
 
 Every Move card must read like calm, natural human speech rather than an
