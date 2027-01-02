@@ -125,6 +125,8 @@ model strength to seat difficulty: the synthesizer or reviewer seat earns
 the strong model; fan-out worker seats run on cheap fast agents. Set
 `effort: high` only on the seats whose output settles.
 
+Keep the model you picked for each Party role.
+
 **Loadouts.** A loadout file overlays an agent for this seat: extra
 instructions, tool emphasis, tone. Use loadouts when the same agent serves
 different seats differently. Keep them short; they stack on top of the

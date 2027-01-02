@@ -103,6 +103,8 @@ engineering ticket or system log.
 
 ## Steering by Degrees of Freedom (Co-Creation Moves)
 
+Show the choices on film first. Send one Move and alert.
+
 Moves are for steering, not rubber-stamping. Never ask "what should I do here?"
 or hand the person an open-ended homework prompt. Any time an agent is about to
 make an implicit taste, creative, copy, framing, or scope decision on the

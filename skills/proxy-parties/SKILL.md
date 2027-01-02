@@ -134,6 +134,7 @@ watcher re-imports it.
   source Party and any derived Move.
 - If a Party has multiple agents, identify which participant authored the
   relevant message or Move.
+- Tag the next Party seat by its exact @handle at each handoff.
 
 ## Debug Pattern
 
