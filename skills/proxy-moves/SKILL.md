@@ -85,7 +85,10 @@ reworded option also carries `<id>.edited_from` with the option it started
 from (for `multi_choice`, a map of original wording to edited wording), so a
 callback that needs the original option can read it there. Callbacks must
 read the answer as typed from the response JSON (or from `{value}` for a
-block callback) and handle custom wording.
+block callback) and handle custom wording. When a pending Move's options are
+revised in place, removed preset options clear to the revised default rather
+than turning into a fake Custom selection, while genuine custom answers stay
+intact, and immediate block callbacks wait until inline text editing commits.
 
 ## Plain Human Speech, Not a Software Ticket
 
