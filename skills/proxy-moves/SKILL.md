@@ -36,13 +36,10 @@ Required fields on create:
 - `about`: array of existing Life Map node IDs the Move concerns. Search first
   (`proxy_search`) and verify known IDs (`proxy_read`) before linking.
 - `blocks`: typed block objects. Each block carries a `type`.
+- `context`: Always start Move context with one short line naming the authoring agent and the model it used. Add background only if it changes the decision. Use the format “Author: [agent] using [model]” with the actual names.
 
 Optional fields:
 
-- `context`: omit whenever `title`, `lede`, and `blocks` already tell the
-  story. Only include `context` when 1 or 2 short plain-English sentences of
-  extra background genuinely change the decision. No lists, no headings, no
-  backticks, no file paths, no commit SHAs, and no raw IDs.
 - `quick_actions`: short suggested feedback prompts shown beside the Move.
 - `resolve_label`: primary button label in 2 to 4 plain words (for example
   `Send Reply`, `Book Table`, `Order Sign`, or `Publish Page`). Changing the
@@ -71,6 +68,10 @@ Block types:
   nested up to 4 levels). Keep interactive blocks (`choice`, `multi_choice`,
   `ranking`, `freeform`) at the top level, not inside a row or column.
 
+Balance deep taste decisions with fast one-tap approvals. For choices people can combine, use editable `multi_choice` pickers with preselected indices in `default_options` and a separate `freeform` field for custom overrides.
+
+Use `data` for tables, never `table`. Supply rows of strings with matching column counts and align any headers to those columns.
+
 Give interactive blocks an `id`; user answers return keyed by it.
 
 ## Plain Human Speech, Not a Software Ticket
@@ -78,7 +79,7 @@ Give interactive blocks an `id`; user answers return keyed by it.
 Every Move card must read like calm, natural human speech rather than an
 engineering ticket or system log.
 
-- **Speak everyday English on the face of the card:** `title`, `lede`, optional
+- **Speak everyday English on the face of the card:** `title`, `lede`,
   `context`, `choice` option labels, and `resolve_label` buttons must all be
   short, natural plain English that a non-technical reader understands at a
   glance.
@@ -91,7 +92,7 @@ engineering ticket or system log.
   cut half the words before calling `proxy_moves_propose`.
 - **Zero triple-text:** Never restate `title` in `lede`, or `lede` in
   `context`. If a visual or draft block (`copyable`, `image`, `before_after`,
-  `diff`, `choice`) speaks for itself, leave `context` empty.
+  `diff`, `choice`) speaks for itself, omit redundant background, never the author line.
 - **Show, do not describe:** Prefer an `image`, `copyable`, `diff`, or
   `before_after` block over explanatory paragraphs.
 - **State every consequence plainly:** Keep cost, recipients, bookings, and
@@ -192,6 +193,7 @@ When the person asks a clarifying question or requests changes:
    (`op: "update"` or passing the existing `id`) instead of creating a
    duplicate. Make the revised Move shorter and clearer than before.
 4. Refresh `quick_actions` if better follow-ups are now obvious.
+5. Visually verify the revised card with computer use, including defaults and overrides.
 
 ## Resolution
 
@@ -221,7 +223,7 @@ execution separately from approval.
 
 - The title names the call in 2 to 6 plain words.
 - The lede states the payoff in one smooth sentence.
-- Context is omitted unless it genuinely changes the call.
+- The author line appears once in `context`. Omit redundant background, not the author line.
 - Zero backticks, zero em dashes, zero file paths, and zero commit SHAs appear
   anywhere on the card face.
 - Visual or draft blocks carry the weight while prose stays out of the way.
