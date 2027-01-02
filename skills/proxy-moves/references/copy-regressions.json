@@ -75,6 +75,22 @@
       "expected": "reject",
       "reason": "Softens a possible commitment contradiction into style, merges unlike risks and asserts improvement without comparative evidence. Retain the uncertainty and distinguish the two concerns.",
       "rule": "design_rules"
+    },
+    {
+      "id": "blind_checkbox_list_without_tradeoffs",
+      "source": "Five overlapping pull requests touch the same queue logic. Two carry unique error handling that would be lost if closed blindly; three are superseded duplicates.",
+      "candidate": "Clean up the queue? [ ] Collapse queue work (5 PRs) [ ] Keep all open.",
+      "expected": "reject",
+      "reason": "Fails the Zero-Context Gate: hides what survives versus what gets dropped behind a bare count and forces the person to do the research.",
+      "rule": "zero_context_gate"
+    },
+    {
+      "id": "read_only_research_permission_move",
+      "source": "Twelve open items across two projects may overlap. No external action or spend is proposed yet.",
+      "candidate": "Audit and cluster the 12 open items? Approve to let me read and group them.",
+      "expected": "no_new_move",
+      "reason": "Read-only research and clustering require no Move. Finish the analysis first and stage a Move only when a concrete decision needs human judgment.",
+      "rule": "zero_context_gate"
     }
   ]
 }
